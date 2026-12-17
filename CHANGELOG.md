@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-17
+
+### Changed
+
+- Sidebar page: input and buttons follow the theme's rounding, so they no
+  longer run into the corners of strongly rounded panels. Add and scan
+  buttons are round, and the active tab is shown by colour and bold text
+  instead of an underline.
+
 ## [1.0.2] - 2026-12-17
 
 ### Fixed
@@ -64,7 +73,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/INF0RCUS/ha-dishcart/releases/tag/v1.0.0

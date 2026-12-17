@@ -3,7 +3,7 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.0.0.** Shopping list, dishes, portions, photos, backup,
+> **Status: 1.0.1.** Shopping list, dishes, portions, photos, backup,
 > automations, customer cards and a sidebar page are done. What changed in
 > each version is in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -89,7 +89,9 @@ When a Bring! list is chosen for the first time, Dishcart asks whether to
 **Easiest: the sidebar.** After setup, *Dishcart* appears in the sidebar
 for every user (option *Show in sidebar*). The page shows shopping list,
 dishes and cards over the whole screen, without a dashboard; on phones the
-menu button at the top left opens the sidebar.
+menu button at the top left opens the sidebar. It follows your theme like a
+dashboard: a background the theme sets for dashboards (`lovelace-background`)
+is shown behind it, and the card looks like the theme's other cards.
 
 The integration also ships a dashboard card and loads it automatically; you
 do not add a dashboard resource. Add it to a dashboard with *Add card →

@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+### Fixed
+
+- Sidebar page: shows the dashboard background of the theme
+  (`lovelace-background`), such as a background picture, and the card keeps
+  the theme's card look (colour, transparency, rounded corners) instead of a
+  plain full-screen area. Phones still use the whole width.
+
 ## [1.0.0] - 2026-12-17
 
 First public release.
@@ -40,5 +49,6 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/INF0RCUS/ha-dishcart/releases/tag/v1.0.0

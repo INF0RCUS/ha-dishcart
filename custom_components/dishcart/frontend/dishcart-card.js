@@ -2395,7 +2395,7 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
       }
     `]}};e([ue({attribute:!1})],br.prototype,"api",void 0),e([ue({attribute:!1})],br.prototype,"payload",void 0),e([ue({attribute:!1})],br.prototype,"dishes",void 0),e([ue()],br.prototype,"language",void 0),e([ue({type:Boolean})],br.prototype,"isAdmin",void 0),e([pe()],br.prototype,"error",void 0),e([pe()],br.prototype,"busy",void 0),e([pe()],br.prototype,"confirm",void 0),e([pe()],br.prototype,"newCategory",void 0),e([pe()],br.prototype,"newEmoji",void 0),e([pe()],br.prototype,"newUnit",void 0),br=e([le("dishcart-settings-view")],br);const vr="dishcart-card",$r={list:"card.list",dishes:"card.dishes",cards:"card.cards"};let wr=class extends oe{constructor(){super(...arguments),this.panel=!1,this.narrow=!1,this.config={type:`custom:${vr}`},this.history=[],this.productLookup=!1,this.defaultPortions=2,this.view={name:"list"},this.startViewApplied=!1,this.error="",this.onVisibilityChange=()=>{"visible"===document.visibilityState&&this.updateWakeLock()}}setConfig(e){this.config={...e}}getCardSize(){return 3+(this.payload?.items.filter(e=>"open"===e.status).length??0)}static getConfigElement(){return document.createElement("dishcart-card-editor")}static getStubConfig(){return{type:`custom:${vr}`}}get language(){return this.hass?.locale.language??this.hass?.language??"en"}connectedCallback(){super.connectedCallback(),this.subscribe(),document.addEventListener("visibilitychange",this.onVisibilityChange),this.updateWakeLock()}disconnectedCallback(){super.disconnectedCallback(),this.stopSubscription(),document.removeEventListener("visibilitychange",this.onVisibilityChange),this.releaseWakeLock()}willUpdate(e){e.has("hass")&&this.hass&&!this.api&&(this.api=new $e(this.hass),this.subscribe()),e.has("config")&&(this.updateWakeLock(),this.startViewApplied||(this.startViewApplied=!0,this.view={name:this.startTab()})),e.has("config")&&!this.showCards&&this.isCardsView()&&(this.view={name:"list"})}get showCards(){return!1!==this.config.show_cards}tabs(){return this.showCards?["list","dishes","cards"]:["list","dishes"]}startTab(){const e=this.config.start_view??"list";return this.tabs().includes(e)?e:"list"}isCardsView(){const e=this.view.name;return"cards"===e||"card"===e||"card-editor"===e}subscribe(){if(!this.api||!this.isConnected||this.unsubscribe)return;const e=this.api;this.unsubscribe=e.subscribeList(e=>{this.payload=e,this.error=""}),this.unsubscribe.catch(e=>{this.unsubscribe=void 0,this.error=Ee(this.language,fe(e).code)}),this.unsubscribeDishes=e.subscribeDishes(e=>{this.dishes=e}),this.unsubscribeDishes.catch(e=>{this.unsubscribeDishes=void 0,this.error=Ee(this.language,fe(e).code)}),this.unsubscribeCards=e.subscribeCards(e=>{this.cards=e}),this.unsubscribeCards.catch(e=>{this.unsubscribeCards=void 0,this.error=Ee(this.language,fe(e).code)}),this.loadHistory(),this.loadConfig()}async stopSubscription(){const e=[this.unsubscribe,this.unsubscribeDishes,this.unsubscribeCards];this.unsubscribe=void 0,this.unsubscribeDishes=void 0,this.unsubscribeCards=void 0;for(const t of e)if(t)try{await(await t)()}catch{}}async loadHistory(){if(this.api)try{this.history=await this.api.suggestions()}catch{this.history=[]}}async loadConfig(){if(this.api)try{const e=await this.api.getConfig();this.productLookup=e.product_lookup,this.defaultPortions=e.default_portions}catch{}}async updateWakeLock(){if(this.config.keep_screen_on&&this.isConnected){if("wakeLock"in navigator&&!this.wakeLock)try{this.wakeLock=await navigator.wakeLock.request("screen")}catch{this.wakeLock=void 0}}else await this.releaseWakeLock()}async releaseWakeLock(){const e=this.wakeLock;this.wakeLock=void 0,await(e?.release().catch(()=>{}))}go(e){this.view=e}backTarget(){const e=this.view;switch(e.name){case"dish":return{name:"dishes"};case"editor":case"card-editor":case"settings":return e.back;default:return}}titleText(){const e=this.language;switch(this.view.name){case"settings":return Ce(e,"card.settings");case"editor":return Ce(e,this.view.dishId?"card.edit_dish":"card.new_dish");case"card-editor":return Ce(e,this.view.cardId?"card.edit_card":"card.new_card");case"dish":return Ce(e,"card.dishes");default:return this.panel?"Dishcart":this.config.title??Ce(e,"card.default_title")}}showMenuButton(){return this.panel&&(this.narrow||"always_hidden"===this.hass?.dockedSidebar)}toggleMenu(){this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:!0,composed:!0}))}render(){const e=this.language,t=this.hass?.user?.is_admin??!1,i=this.backTarget(),r=this.currentTab();return q`
       <ha-card class=${this.config.compact?"compact":""}>
-        <div class="header">
+        <div class=${!i&&this.showMenuButton()?"header with-menu":"header"}>
           ${!i&&this.showMenuButton()?q`<button
                   class="icon"
                   aria-label=${Ce(e,"card.menu")}
@@ -2531,21 +2531,33 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         --dishcart-touch: 36px;
         font-size: 0.95em;
       }
-      /* On the sidebar page: no frame, full height, readable width. */
+      /* On the sidebar page: one card of readable width on the theme's
+         dashboard background, styled by the theme like any dashboard card
+         (a translucent card lets a background image show through). Phones
+         use the whole width without frame. */
       :host([panel]) {
         display: block;
-        min-height: 100%;
+        padding: 16px;
+        box-sizing: border-box;
       }
       :host([panel]) ha-card {
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
         max-width: 900px;
-        min-height: 100%;
         margin: 0 auto;
       }
-      :host([panel]) .header {
-        padding: 4px 8px 0 4px;
+      @media (max-width: 600px) {
+        :host([panel]) {
+          padding: 0;
+        }
+        :host([panel]) ha-card {
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+          min-height: 100vh;
+        }
+      }
+      /* The menu button brings its own touch area, the title moves left. */
+      .header.with-menu {
+        padding-left: 4px;
       }
     `]}};e([ue({attribute:!1})],wr.prototype,"hass",void 0),e([ue({type:Boolean,reflect:!0})],wr.prototype,"panel",void 0),e([ue({type:Boolean})],wr.prototype,"narrow",void 0),e([pe()],wr.prototype,"config",void 0),e([pe()],wr.prototype,"payload",void 0),e([pe()],wr.prototype,"dishes",void 0),e([pe()],wr.prototype,"cards",void 0),e([pe()],wr.prototype,"history",void 0),e([pe()],wr.prototype,"productLookup",void 0),e([pe()],wr.prototype,"defaultPortions",void 0),e([pe()],wr.prototype,"view",void 0),e([pe()],wr.prototype,"error",void 0),wr=e([le(vr)],wr),window.customCards=window.customCards??[],window.customCards.push({type:vr,name:"Dishcart",description:"Shopping list sorted by store category, mirrored to Bring!, with dishes whose ingredients go on the list in a few taps"});let _r=class extends oe{constructor(){super(...arguments),this.narrow=!1}render(){return q`<dishcart-card
       panel
@@ -2556,6 +2568,8 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
       display: block;
       height: 100%;
       overflow-y: auto;
-      background: var(--primary-background-color);
+      /* The dashboard background of the theme, as Home Assistant's own
+         dashboard views use it, so the page looks like the dashboards. */
+      background: var(--lovelace-background, var(--primary-background-color));
     }
   `}};e([ue({attribute:!1})],_r.prototype,"hass",void 0),e([ue({type:Boolean})],_r.prototype,"narrow",void 0),_r=e([le("dishcart-panel")],_r);

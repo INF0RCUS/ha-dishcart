@@ -9,6 +9,19 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
     --dishcart-touch: 44px;
     --dishcart-gap: 8px;
   }
+  /* A group of controls. Invisible in a dashboard card; on the sidebar page
+     the card sets the variables and each group becomes its own glass panel
+     in the theme's card look. */
+  .bubble {
+    background: var(--dishcart-bubble-background, none);
+    backdrop-filter: var(--dishcart-bubble-backdrop, none);
+    -webkit-backdrop-filter: var(--dishcart-bubble-backdrop, none);
+    box-shadow: var(--dishcart-bubble-shadow, none);
+    border: var(--dishcart-bubble-border, none);
+    border-radius: var(--dishcart-bubble-radius, 0);
+    padding: var(--dishcart-bubble-padding, 0);
+    margin-bottom: var(--dishcart-bubble-gap, 0);
+  }
   button {
     font: inherit;
     color: inherit;
@@ -1738,16 +1751,19 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         flex: 1;
       }
     `]}};function dr(e,t,i){const r=new Set(t.map(e=>e.id)),n=t.find(e=>e.is_fallback),a=function(e){const t=new Intl.Collator(e,{sensitivity:"base",numeric:!0});return(e,i)=>t.compare(e.name,i.name)}(i);return t.map(t=>({category:t,items:e.filter(e=>"open"===e.status).filter(e=>r.has(e.category_id)?e.category_id===t.id:t.id===n?.id).sort(a)})).filter(e=>e.items.length>0)}e([ue({attribute:!1})],lr.prototype,"api",void 0),e([ue({attribute:!1})],lr.prototype,"photo",void 0),e([ue()],lr.prototype,"language",void 0),e([ue({type:Boolean})],lr.prototype,"productLookup",void 0),e([ue({attribute:!1})],lr.prototype,"steps",void 0),e([pe()],lr.prototype,"phase",void 0),e([pe()],lr.prototype,"error",void 0),lr=e([le("dishcart-scan-dialog")],lr);let hr=class extends oe{constructor(){super(...arguments),this.history=[],this.language="en",this.showDone="collapsed",this.productLookup=!1,this.busy=!1,this.doneExpanded=!1,this.notice="",this.error=""}connectedCallback(){super.connectedCallback(),this.doneExpanded="expanded"===this.showDone}disconnectedCallback(){super.disconnectedCallback(),window.clearTimeout(this.noticeTimer)}showNotice(e){this.notice=e,window.clearTimeout(this.noticeTimer),this.noticeTimer=window.setTimeout(()=>{this.notice=""},3e3)}async run(e){this.busy=!0,this.error="";try{return await e(),!0}catch(e){return this.error=Ee(this.language,fe(e).code),!1}finally{this.busy=!1}}openAddSheet(e){const{name:t,quantity:i}=e.detail,r=tr(this.history,t);this.sheet={mode:"add",initial:{name:r?.name??t,quantity:i,note:"",categoryId:""}}}openScanSheet(e){this.scanPhoto=void 0;const t=e.product?function(e){const t=[e.brand,e.quantity].filter(Boolean).join(", ");return t?`${e.name} (${t})`:e.name}(e.product):"";this.sheet={mode:"add",initial:{name:e.name,quantity:"",note:"",categoryId:e.categoryId},scan:{code:e.code,hint:Ce(this.language,`scan.hint_${e.source}`,{product:t})}}}openEditSheet(e){this.sheet={mode:"edit",item:e,initial:{name:e.name,quantity:Oi(e.quantity,this.payload.units,this.language),note:e.note??"",categoryId:e.category_id}}}async submitSheet(e){const t=this.sheet;if(!t)return;const i=e.detail;if("add"===t.mode){const e={name:i.name};t.scan&&(e.barcode=t.scan.code),i.quantity.trim()&&(e.quantity=i.quantity),i.note.trim()&&(e.note=i.note),i.categoryId&&(e.category_id=i.categoryId);return void(await this.run(async()=>{const t=await this.api.addItem(e);this.showNotice(Ce(this.language,`outcome.${t.outcome}`,{name:t.item.name}))})&&(this.sheet=void 0,this.dispatchEvent(new CustomEvent("history-changed"))))}const r={};i.name.trim()!==t.initial.name&&(r.name=i.name),i.quantity!==t.initial.quantity&&(r.quantity=i.quantity.trim()?i.quantity:null),i.note!==t.initial.note&&(r.note=i.note.trim()?i.note:null),i.categoryId!==t.initial.categoryId&&(r.category_id=i.categoryId),await this.run(()=>this.api.updateItem(t.item.id,r).then(()=>{}))&&(this.sheet=void 0,this.dispatchEvent(new CustomEvent("history-changed")))}async deleteFromSheet(){const e=this.sheet;"edit"===e?.mode&&await this.run(()=>this.api.removeItem(e.item.id))&&(this.sheet=void 0)}render(){const{items:e,categories:t,units:i}=this.payload,r=dr(e,t,this.language),n=function(e){return e.filter(e=>"done"===e.status).sort((e,t)=>(t.done_at??"").localeCompare(e.done_at??""))}(e);return q`
-      <dishcart-add-bar
-        .history=${this.history}
-        .units=${this.payload.units}
-        .language=${this.language}
-        @add-request=${e=>{this.openAddSheet(e)}}
-        @photo-taken=${e=>{this.sheet=void 0,this.scanPhoto=e.detail.photo}}
-      ></dishcart-add-bar>
+      <div class="bubble">
+        <dishcart-add-bar
+          .history=${this.history}
+          .units=${this.payload.units}
+          .language=${this.language}
+          @add-request=${e=>{this.openAddSheet(e)}}
+          @photo-taken=${e=>{this.sheet=void 0,this.scanPhoto=e.detail.photo}}
+        ></dishcart-add-bar>
+      </div>
       ${this.error?q`<p class="error" role="alert">${this.error}</p>`:""}
       ${this.notice?q`<p class="notice" role="status">${this.notice}</p>`:""}
       <div
+        class="bubble"
         @item-toggle=${e=>{const{item:t}=e.detail;this.run(()=>this.api.setDone(t.id,"open"===t.status))}}
         @item-edit=${e=>{this.openEditSheet(e.detail.item)}}
         @item-remove=${e=>{this.run(()=>this.api.removeItem(e.detail.item.id))}}
@@ -2431,7 +2447,7 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
               </div>`:""}
         <div class="content">
           ${this.error?q`<p class="error" role="alert">${this.error}</p>`:""}
-          ${this.renderView(t)}
+          ${"list"===this.view.name?this.renderView(t):q`<div class="bubble">${this.renderView(t)}</div>`}
         </div>
       </ha-card>
     `}currentTab(){switch(this.view.name){case"list":case"dishes":case"cards":return this.view.name;case"card":return"cards";default:return}}renderView(e){const t=this.language,i=this.view,r=this.payload,n=this.dishes,a=this.api,s=this.error?"":q`<p class="secondary">${Ce(t,"card.loading")}</p>`;if(!r||!a)return s;switch(i.name){case"settings":return q`<dishcart-settings-view
@@ -2531,29 +2547,66 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         --dishcart-touch: 36px;
         font-size: 0.95em;
       }
-      /* On the sidebar page: one card of readable width on the theme's
-         dashboard background, styled by the theme like any dashboard card
-         (a translucent card lets a background image show through). Phones
-         use the whole width without frame. */
+      /* On the sidebar page the card has no frame of its own. Its header
+         becomes the page's top bar, coloured and placed like the top bar of
+         Home Assistant's dashboards (also under a phone's status bar), and
+         tabs, input and list each sit in their own panel in the theme's card
+         look on the theme's background. The theme's card values are taken
+         here, before they are switched off for the outer frame. */
       :host([panel]) {
         display: block;
-        padding: 16px;
-        box-sizing: border-box;
+        --dishcart-bubble-background: var(
+          --ha-card-background,
+          var(--card-background-color)
+        );
+        --dishcart-bubble-backdrop: var(--ha-card-backdrop-filter, none);
+        --dishcart-bubble-shadow: var(--ha-card-box-shadow, none);
+        --dishcart-bubble-border: var(--ha-card-border-width, 1px) solid
+          var(--ha-card-border-color, var(--divider-color));
+        --dishcart-bubble-radius: var(--ha-card-border-radius, 12px);
+        --dishcart-bubble-padding: 4px 12px;
+        --dishcart-bubble-gap: 12px;
       }
       :host([panel]) ha-card {
-        max-width: 900px;
-        margin: 0 auto;
+        --ha-card-background: transparent;
+        --ha-card-backdrop-filter: none;
+        --ha-card-box-shadow: none;
+        --ha-card-border-width: 0;
+        border-radius: 0;
       }
-      @media (max-width: 600px) {
-        :host([panel]) {
-          padding: 0;
-        }
-        :host([panel]) ha-card {
-          border: none;
-          border-radius: 0;
-          box-shadow: none;
-          min-height: 100vh;
-        }
+      :host([panel]) .header {
+        box-sizing: border-box;
+        min-height: calc(var(--header-height, 56px) + var(--safe-area-inset-top, 0px));
+        padding: var(--safe-area-inset-top, 0px) 8px 0 16px;
+        background: var(--app-header-background-color);
+        color: var(--app-header-text-color, var(--primary-text-color));
+        border-bottom: var(--app-header-border-bottom, none);
+      }
+      :host([panel]) .tabs,
+      :host([panel]) .content {
+        max-width: 900px;
+        margin-inline: auto;
+      }
+      :host([panel]) .tabs {
+        margin-top: 12px;
+        margin-bottom: 12px;
+        padding: 0 8px;
+        border-bottom: none;
+        background: var(--dishcart-bubble-background);
+        backdrop-filter: var(--dishcart-bubble-backdrop);
+        -webkit-backdrop-filter: var(--dishcart-bubble-backdrop);
+        box-shadow: var(--dishcart-bubble-shadow);
+        border: var(--dishcart-bubble-border);
+        border-radius: var(--dishcart-bubble-radius);
+      }
+      :host([panel]) .content {
+        padding: 0;
+      }
+      /* Side margins, so the panels do not touch the screen edge. */
+      :host([panel]) .tabs,
+      :host([panel]) .content {
+        box-sizing: border-box;
+        width: calc(100% - 24px);
       }
       /* The menu button brings its own touch area, the title moves left. */
       .header.with-menu {
@@ -2566,8 +2619,18 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
     ></dishcart-card>`}static{this.styles=s`
     :host {
       display: block;
+      box-sizing: border-box;
       height: 100%;
+      /* Home Assistant does not always give a sidebar page a fixed height, so
+         the background is stretched to the whole window, not the content. */
+      min-height: 100vh;
       overflow-y: auto;
+      /* The page handles the phone's safe areas itself (the top one is in the
+         card's header bar), so content stays clear of the home indicator
+         and of notches in landscape. */
+      padding: 0 var(--safe-area-content-inset-right, var(--safe-area-inset-right, 0px))
+        var(--safe-area-inset-bottom, 0px)
+        var(--safe-area-content-inset-left, var(--safe-area-inset-left, 0px));
       /* The dashboard background of the theme, as Home Assistant's own
          dashboard views use it, so the page looks like the dashboards. */
       background: var(--lovelace-background, var(--primary-background-color));

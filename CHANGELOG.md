@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+### Fixed
+
+- Sidebar page: the theme background fills the whole window, not only the
+  area behind the card.
+
+### Changed
+
+- Sidebar page: the title row is a top bar like on Home Assistant's
+  dashboards (also under a phone's status bar), and tabs, input and list
+  each sit in their own panel in the theme's card look, so a translucent
+  theme shows its background between them. Dashboard cards are unchanged.
+- Sidebar page: no more scroll bar when the content fits the screen.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed
@@ -49,6 +64,7 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/INF0RCUS/ha-dishcart/releases/tag/v1.0.0

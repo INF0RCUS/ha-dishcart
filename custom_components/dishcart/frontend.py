@@ -70,6 +70,9 @@ async def async_register_panel(hass: HomeAssistant) -> None:
         sidebar_icon=PANEL_ICON,
         module_url=await async_card_url(hass),
         require_admin=False,
+        # The page draws its own header bar under the phone's status bar, like
+        # Home Assistant's dashboards, instead of a plain padded strip.
+        handle_safe_area=True,
     )
 
 

@@ -1,0 +1,7 @@
+{
+  "services": {
+    "add_dish_to_list": {
+      "service": "mdi:cart-plus"
+    }
+  }
+}

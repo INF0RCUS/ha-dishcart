@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to Dishcart are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-17
+
+First public release.
+
+### Added
+
+- Shopping list inside Home Assistant, sorted by store categories in the
+  order you walk through the shop. Amounts of the same item are merged
+  (1 l + 500 ml milk becomes 1.5 l); quantities and notes used before are
+  suggested again and can be managed in the settings.
+- Mirror to a Bring! list in both directions, including checking items off
+  (optional, through the official Bring! integration).
+- Alexa shopping list as an inbox: items added by voice, also with spoken
+  amounts such as "zwei Tomaten" or "ein halbes Kilo Mehl", are moved into
+  the list and sorted (optional, through the official Alexa Devices
+  integration).
+- Barcode scan from a photo, with your own names remembered per barcode and
+  an optional product lookup on OpenFoodFacts that can be switched off.
+- Dishes with photo or image link, recipe link, category, tags and
+  portions: open a dish, choose the portions, and the ingredients go on the
+  list with scaled amounts. Small amounts such as a pinch of salt are not
+  preselected and become a usual purchase amount when chosen. "Undo" takes
+  the ingredients just added back off the list.
+- Action `dishcart.add_dish_to_list` for automations and scripts.
+- Customer cards of the household: open one at the till and its barcode is
+  shown full screen for the scanner; new cards can be added from a photo.
+- Backup export and import (add or replace) with a preview, admins only.
+- Sidebar page `/dishcart` for all users (option "Show in sidebar") and the
+  dashboard card `custom:dishcart-card` with a visual editor.
+- Settings for store categories, units, dish categories and tags (admins)
+  and for usual purchase amounts and suggestions (everyone).
+- English and German user interface, diagnostics with redacted content.
+
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/INF0RCUS/ha-dishcart/releases/tag/v1.0.0

@@ -1,0 +1,106 @@
+"""Actions (services) of Dishcart for automations and scripts.
+
+``dishcart.add_dish_to_list`` puts the ingredients of a dish on the shopping
+list, like "Add to list" in the dish view:
+
+* ``dish``: the dish ID or name (case and spaces ignored). Two dishes with
+  the same name are an error, so an automation never adds the wrong one.
+* ``portions``: optional; amounts are scaled like in the dish view.
+* ``include_small_amounts``: small amounts (e.g. 1 tbsp) are left out unless
+  this is true; then they use the usual purchase amount.
+
+With ``response_variable`` the action returns what happened per item.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Final
+
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+import probatio as vol
+
+from .const import DOMAIN, MAX_NAME_LENGTH, MAX_PORTIONS, MIN_PORTIONS
+from .exceptions import DishcartError, NotLoadedError
+
+if TYPE_CHECKING:
+    from . import DishcartRuntimeData
+
+SERVICE_ADD_DISH_TO_LIST: Final = "add_dish_to_list"
+ATTR_DISH: Final = "dish"
+ATTR_PORTIONS: Final = "portions"
+ATTR_INCLUDE_SMALL_AMOUNTS: Final = "include_small_amounts"
+
+ADD_DISH_TO_LIST_SCHEMA: Final = vol.Schema(
+    {
+        vol.Required(ATTR_DISH): vol.All(
+            cv.string, vol.Strip, vol.Length(min=1, max=MAX_NAME_LENGTH)
+        ),
+        vol.Optional(ATTR_PORTIONS): vol.All(
+            vol.Coerce(int), vol.Range(min=MIN_PORTIONS, max=MAX_PORTIONS)
+        ),
+        vol.Optional(ATTR_INCLUDE_SMALL_AMOUNTS, default=False): cv.boolean,
+    }
+)
+
+
+def _runtime(hass: HomeAssistant) -> DishcartRuntimeData:
+    """Return the runtime data of the loaded entry or raise ``NotLoadedError``."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        raise NotLoadedError
+    runtime: DishcartRuntimeData = entries[0].runtime_data
+    return runtime
+
+
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
+    """Register Dishcart's actions (once, in ``async_setup``)."""
+
+    @callback
+    def async_add_dish_to_list(call: ServiceCall) -> ServiceResponse:
+        """Put the ingredients of a dish on the shopping list."""
+        try:
+            return _add_dish_to_list(_runtime(hass), call.data)
+        except DishcartError as err:
+            # All expected errors come from the input (unknown dish, ...).
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key=err.code
+            ) from err
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_ADD_DISH_TO_LIST,
+        async_add_dish_to_list,
+        schema=ADD_DISH_TO_LIST_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+
+def _add_dish_to_list(
+    runtime: DishcartRuntimeData, data: dict[str, Any]
+) -> ServiceResponse:
+    """Add the dish's default selection and return what happened."""
+    book = runtime.dish_book
+    dish = book.find_dish(data[ATTR_DISH])
+    portions: int = data.get(ATTR_PORTIONS, dish.portions)
+    ingredient_ids = book.default_ingredient_ids(
+        dish, include_small_amounts=data[ATTR_INCLUDE_SMALL_AMOUNTS]
+    )
+    added = book.async_add_to_list(dish.id, ingredient_ids, portions)
+    return {
+        "dish_id": dish.id,
+        "dish": dish.name,
+        "portions": portions,
+        "items": [
+            {"name": entry.result.item.name, "outcome": entry.result.outcome.value}
+            for entry in added.ingredients
+        ],
+    }

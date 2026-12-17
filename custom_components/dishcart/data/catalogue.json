@@ -1,0 +1,88 @@
+{
+  "_comment": "Default store category per item name, English and German, singular and plural. Used when the household has not taught Dishcart otherwise. Matching rules: categories.py. Keys are category IDs from categories.json.",
+  "catalogue": {
+    "fruit_vegetables": [
+      "apple", "apples", "apfel", "äpfel", "banana", "bananas", "banane", "bananen",
+      "orange", "oranges", "orangen", "lemon", "lemons", "zitrone", "zitronen",
+      "lime", "limes", "limette", "limetten", "grapes", "trauben", "weintrauben",
+      "strawberries", "erdbeeren", "blueberries", "heidelbeeren", "pear", "pears", "birne", "birnen",
+      "kiwi", "avocado", "avocados", "mango", "pineapple", "ananas",
+      "tomato", "tomatoes", "tomate", "tomaten", "cucumber", "gurke", "gurken",
+      "potato", "potatoes", "kartoffel", "kartoffeln", "onion", "onions", "zwiebel", "zwiebeln",
+      "garlic", "knoblauch", "carrot", "carrots", "karotte", "karotten", "möhre", "möhren",
+      "pepper", "peppers", "paprika", "zucchini", "courgette", "aubergine", "eggplant",
+      "lettuce", "salad", "salat", "spinach", "spinat", "broccoli", "brokkoli",
+      "cauliflower", "blumenkohl", "mushrooms", "pilze", "champignons",
+      "leek", "lauch", "porree", "celery", "sellerie", "ginger", "ingwer",
+      "parsley", "petersilie", "basil", "basilikum", "chives", "schnittlauch",
+      "spring onions", "frühlingszwiebeln", "radish", "radieschen", "pumpkin", "kürbis",
+      "sweet potato", "süßkartoffel", "süßkartoffeln", "corn on the cob", "maiskolben"
+    ],
+    "bread_bakery": [
+      "bread", "brot", "toast", "toastbrot", "rolls", "bread rolls", "brötchen", "semmeln",
+      "baguette", "croissant", "croissants", "pretzel", "brezel", "brezeln",
+      "wraps", "tortillas", "pita", "fladenbrot", "bagels", "knäckebrot", "crispbread", "cake", "kuchen"
+    ],
+    "dairy_cheese": [
+      "milk", "milch", "vollmilch", "oat milk", "hafermilch", "butter", "cream", "sahne", "schlagsahne",
+      "sour cream", "schmand", "saure sahne", "crème fraîche", "creme fraiche",
+      "yogurt", "yoghurt", "joghurt", "quark", "curd", "cheese", "käse", "cheddar", "gouda", "emmentaler",
+      "mozzarella", "parmesan", "feta", "cream cheese", "frischkäse", "mascarpone", "ricotta",
+      "eggs", "egg", "eier", "buttermilk", "buttermilch", "margarine"
+    ],
+    "meat_fish": [
+      "chicken", "hähnchen", "hühnchen", "chicken breast", "hähnchenbrust", "hühnerbrust",
+      "beef", "rindfleisch", "pork", "schweinefleisch", "schwein", "minced meat", "ground beef", "hackfleisch", "hack",
+      "steak", "steaks", "sausage", "sausages", "wurst", "würstchen", "bratwurst", "salami",
+      "ham", "schinken", "bacon", "speck", "turkey", "pute", "putenbrust",
+      "fish", "fisch", "salmon", "lachs", "tuna", "thunfisch", "shrimp", "prawns", "garnelen", "aufschnitt"
+    ],
+    "ingredients_spices": [
+      "salt", "salz", "pepper corns", "pfeffer", "sugar", "zucker", "flour", "mehl",
+      "oil", "öl", "olive oil", "olivenöl", "vinegar", "essig", "baking powder", "backpulver",
+      "yeast", "hefe", "vanilla sugar", "vanillezucker", "honey", "honig", "mustard", "senf",
+      "ketchup", "mayonnaise", "mayo", "soy sauce", "sojasoße", "sojasauce", "stock", "broth", "brühe", "gemüsebrühe",
+      "tomato paste", "tomatenmark", "passata", "passierte tomaten", "canned tomatoes", "dosentomaten",
+      "coconut milk", "kokosmilch", "paprika powder", "paprikapulver", "curry", "cinnamon", "zimt",
+      "oregano", "thyme", "thymian", "nutmeg", "muskat", "spices", "gewürze", "jam", "marmelade", "konfitüre",
+      "peanut butter", "erdnussbutter", "nutella", "chickpeas", "kichererbsen", "lentils", "linsen",
+      "beans", "bohnen", "kidney beans", "kidneybohnen", "corn", "mais"
+    ],
+    "grain_products": [
+      "pasta", "nudeln", "spaghetti", "penne", "fusilli", "lasagne", "lasagna", "noodles",
+      "rice", "reis", "basmati", "risotto rice", "risottoreis", "couscous", "bulgur", "quinoa",
+      "oats", "oatmeal", "haferflocken", "muesli", "müsli", "cereal", "cornflakes", "breadcrumbs", "paniermehl", "semmelbrösel"
+    ],
+    "snacks_sweets": [
+      "chocolate", "schokolade", "chips", "crisps", "cookies", "biscuits", "kekse",
+      "gummy bears", "gummibärchen", "candy", "sweets", "süßigkeiten", "bonbons",
+      "nuts", "nüsse", "peanuts", "erdnüsse", "almonds", "mandeln", "popcorn", "pretzel sticks", "salzstangen", "crackers", "cracker"
+    ],
+    "frozen": [
+      "ice cream", "eis", "speiseeis", "frozen pizza", "pizza", "tiefkühlpizza", "fries", "pommes",
+      "frozen vegetables", "tk-gemüse", "tiefkühlgemüse", "fish fingers", "fischstäbchen", "frozen berries", "tk-beeren", "rahmspinat"
+    ],
+    "beverages": [
+      "water", "wasser", "mineral water", "mineralwasser", "sprudel", "juice", "saft", "orangensaft", "apfelsaft",
+      "coffee", "kaffee", "tea", "tee", "cola", "lemonade", "limonade", "limo", "beer", "bier",
+      "wine", "wein", "rotwein", "weißwein", "sekt", "prosecco", "schorle", "apfelschorle", "energy drink", "eistee", "ice tea"
+    ],
+    "household": [
+      "toilet paper", "toilettenpapier", "klopapier", "kitchen roll", "paper towels", "küchenrolle",
+      "dish soap", "washing-up liquid", "spülmittel", "dishwasher tabs", "spülmaschinentabs", "tabs",
+      "detergent", "laundry detergent", "waschmittel", "fabric softener", "weichspüler",
+      "bin bags", "trash bags", "müllbeutel", "müllsäcke", "aluminium foil", "alufolie", "cling film", "frischhaltefolie",
+      "baking paper", "backpapier", "sponges", "schwämme", "batteries", "batterien", "light bulb", "glühbirne", "cleaner", "reiniger", "putzmittel"
+    ],
+    "care_health": [
+      "shampoo", "conditioner", "spülung", "shower gel", "duschgel", "soap", "seife",
+      "toothpaste", "zahnpasta", "zahncreme", "toothbrush", "zahnbürste", "deodorant", "deo",
+      "tissues", "taschentücher", "cotton pads", "wattepads", "plasters", "pflaster",
+      "sun cream", "sunscreen", "sonnencreme", "razor", "rasierer", "hand cream", "handcreme", "body lotion", "bodylotion", "painkillers", "schmerztabletten"
+    ],
+    "pets": [
+      "cat food", "katzenfutter", "dog food", "hundefutter", "cat litter", "katzenstreu",
+      "pet food", "tierfutter", "dog treats", "hundeleckerli", "leckerli"
+    ]
+  }
+}

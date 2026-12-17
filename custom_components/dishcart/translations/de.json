@@ -1,0 +1,178 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dishcart einrichten",
+        "description": "Dishcart ergänzt Home Assistant um eine nach Kategorien sortierte Einkaufsliste und eine Sammlung von Gerichten. Eine Bring!-Liste und die Alexa-Einkaufsliste kannst du später in den Optionen verbinden."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet. Es ist nur eine einzige Konfiguration möglich."
+    }
+  },
+  "exceptions": {
+    "storage_too_new": {
+      "message": "Die Daten von Dishcart wurden von einer neueren Dishcart-Version gespeichert und können von dieser Version nicht gelesen werden. Aktualisiere Dishcart oder stelle ein Backup von vor dem Update wieder her."
+    },
+    "item_not_found": {
+      "message": "Den Artikel gibt es nicht mehr. Vielleicht wurde er auf einem anderen Gerät entfernt."
+    },
+    "item_name_exists": {
+      "message": "Ein Artikel mit diesem Namen steht schon auf der Liste."
+    },
+    "category_not_found": {
+      "message": "Die Kategorie gibt es nicht mehr."
+    },
+    "fallback_category": {
+      "message": "Die Kategorie „Sonstiges“ kann nicht entfernt werden."
+    },
+    "invalid_category_order": {
+      "message": "Die neue Reihenfolge muss jede Kategorie genau einmal enthalten."
+    },
+    "unit_not_found": {
+      "message": "Die Einheit gibt es nicht mehr."
+    },
+    "unit_name_exists": {
+      "message": "Eine Einheit mit diesem Namen gibt es schon."
+    },
+    "invalid_barcode": {
+      "message": "Das ist kein gültiger EAN- oder UPC-Barcode."
+    },
+    "dish_not_found": {
+      "message": "Das Gericht gibt es nicht mehr. Vielleicht wurde es auf einem anderen Gerät gelöscht."
+    },
+    "ingredient_not_found": {
+      "message": "Die Zutat gehört nicht mehr zum Gericht."
+    },
+    "dish_category_not_found": {
+      "message": "Die Gericht-Kategorie gibt es nicht mehr."
+    },
+    "tag_not_found": {
+      "message": "Den Tag gibt es nicht mehr."
+    },
+    "invalid_recipe_url": {
+      "message": "Ein Rezept-Link muss mit http:// oder https:// beginnen."
+    },
+    "invalid_purchase_amount": {
+      "message": "Gib eine Menge wie „1 l“ oder „500 g“ ein."
+    },
+    "purchase_amount_not_found": {
+      "message": "Für diesen Artikel gibt es keine übliche Kaufmenge."
+    },
+    "invalid_image_url": {
+      "message": "Ein Bild-Link muss mit http:// oder https:// beginnen."
+    },
+    "image_not_found": {
+      "message": "Das Bild gibt es nicht mehr. Wähle es noch einmal aus."
+    },
+    "invalid_image": {
+      "message": "Hochladen geht nur mit JPEG-, PNG- und WebP-Bildern."
+    },
+    "image_too_large": {
+      "message": "Das Bild ist zu groß (höchstens 5 MB)."
+    },
+    "invalid_backup": {
+      "message": "Diese Datei ist keine gültige Dishcart-Sicherung. Es wurde nichts geändert."
+    },
+    "backup_too_new": {
+      "message": "Diese Sicherung stammt von einer neueren Dishcart-Version. Aktualisiere Dishcart zuerst."
+    },
+    "unknown_dish": {
+      "message": "Es gibt kein Gericht mit diesem Namen oder dieser ID."
+    },
+    "dish_name_ambiguous": {
+      "message": "Mehrere Gerichte haben diesen Namen. Nimm stattdessen die ID des Gerichts oder benenne eines um."
+    },
+    "not_loaded": {
+      "message": "Dishcart ist nicht eingerichtet oder nicht geladen."
+    },
+    "card_not_found": {
+      "message": "Die Karte gibt es nicht mehr. Vielleicht wurde sie auf einem anderen Gerät gelöscht."
+    },
+    "invalid_card_number": {
+      "message": "Diese Nummer passt nicht zum Barcode-Typ. Prüfe die Nummer oder wähle einen anderen Typ."
+    },
+    "suggestion_not_found": {
+      "message": "Den Vorschlag gibt es nicht mehr."
+    },
+    "undo_not_available": {
+      "message": "Die hinzugefügten Zutaten können nicht mehr zurückgenommen werden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dishcart-Einstellungen",
+        "data": {
+          "merge_quantities": "Mengen zusammenführen",
+          "keep_done_days": "Zuletzt gekauft behalten",
+          "bring_entity_id": "Bring!-Liste (Spiegel)",
+          "bring_sync_enabled": "Bring!-Abgleich",
+          "alexa_entity_id": "Alexa-Einkaufsliste (Eingang)",
+          "product_lookup": "Produktnamen nachschlagen (OpenFoodFacts)",
+          "default_portions": "Standard-Portionen",
+          "show_in_sidebar": "In der Seitenleiste zeigen"
+        },
+        "data_description": {
+          "merge_quantities": "Wird ein Artikel, der schon auf der Liste steht, erneut hinzugefügt, werden die Mengen addiert (1 l + 500 ml = 1,5 l). Wenn aus, wird nur gemeldet, dass er schon auf der Liste steht.",
+          "keep_done_days": "Abgehakte Artikel werden nach so vielen Tagen automatisch entfernt.",
+          "bring_entity_id": "Optional. Eine Bring!-To-do-Liste (oder eine andere To-do-Liste, die Einträge anlegen, ändern und löschen kann), die die Dishcart-Liste in beide Richtungen spiegelt. Menge und Notiz stehen in der Beschreibung des Artikels. Leer lassen, um Dishcart allein zu nutzen; die Verbindung wird dann vergessen.",
+          "bring_sync_enabled": "Ausschalten, um den Abgleich zu pausieren. Änderungen werden aufbewahrt und beim Einschalten gesendet.",
+          "alexa_entity_id": "Optional. Die Alexa-Einkaufsliste aus der Integration Alexa Devices. Mit Alexa hinzugefügte Artikel werden in die Dishcart-Liste (und damit zu Bring!) übernommen und aus der Alexa-Liste entfernt.",
+          "product_lookup": "Nach einem Barcode-Scan fragt die Karte OpenFoodFacts nach dem Produktnamen. Gesendet wird nur die Barcode-Nummer, direkt vom Handy oder Browser; Home Assistant selbst stellt keine Verbindung her. Ausgeschaltet gibst du Namen selbst ein; gemerkte Barcodes funktionieren weiter.",
+          "default_portions": "Grundportionen für neue Gerichte. Die Mengen eines Gerichts gelten für so viele Portionen; die Gericht-Ansicht kann sie umrechnen.",
+          "show_in_sidebar": "Fügt Dishcart für alle Benutzer als eigene Seite in der Seitenleiste hinzu, bildschirmfüllend ohne Dashboard. Die Karte für Dashboards bleibt verfügbar."
+        }
+      },
+      "first_sync": {
+        "title": "Liste verbinden",
+        "description": "Wie soll Dishcart seine Liste beim ersten Mal mit {entity_id} zusammenführen? Spätere Änderungen werden automatisch in beide Richtungen abgeglichen.",
+        "data": {
+          "bring_first_sync": "Erster Abgleich"
+        }
+      }
+    },
+    "error": {
+      "list_not_supported": "Diese To-do-Liste kann keine Einträge anlegen, ändern und löschen und taugt deshalb nicht als Spiegel.",
+      "same_list": "Der Eingang leert seine Liste und darf deshalb nicht dieselbe Liste wie der Bring!-Spiegel sein."
+    }
+  },
+  "selector": {
+    "bring_first_sync": {
+      "options": {
+        "merge": "Zusammenführen: Artikel beider Listen behalten; Mengen von Artikeln auf beiden Listen werden addiert",
+        "replace": "Ersetzen: Die offenen Artikel der Dishcart-Liste werden durch die der Bring!-Liste ersetzt"
+      }
+    }
+  },
+  "issues": {
+    "bring_entity_missing": {
+      "title": "Dishcart: gespiegelte Liste nicht gefunden",
+      "description": "Die als Bring!-Spiegel gewählte To-do-Liste {entity_id} existiert nicht. Änderungen werden aufbewahrt und gesendet, sobald sie wieder da ist. Wurde sie dauerhaft entfernt, wähle in den Dishcart-Optionen eine andere oder keine Liste."
+    },
+    "alexa_entity_missing": {
+      "title": "Dishcart: Alexa-Liste nicht gefunden",
+      "description": "Die als Alexa-Eingang gewählte To-do-Liste {entity_id} existiert nicht. Wurde sie dauerhaft entfernt, wähle in den Dishcart-Optionen eine andere oder keine Liste."
+    }
+  },
+  "services": {
+    "add_dish_to_list": {
+      "name": "Gericht auf die Einkaufsliste",
+      "description": "Setzt die Zutaten eines Gerichts auf die Dishcart-Einkaufsliste, wie „Auf die Liste“ in der Gericht-Ansicht.",
+      "fields": {
+        "dish": {
+          "name": "Gericht",
+          "description": "Name oder ID des Gerichts. Groß- und Kleinschreibung ist egal."
+        },
+        "portions": {
+          "name": "Portionen",
+          "description": "Mengen werden auf so viele Portionen umgerechnet. Ohne Angabe gelten die Portionen des Gerichts."
+        },
+        "include_small_amounts": {
+          "name": "Kleine Mengen mitnehmen",
+          "description": "Auch Zutaten mit kleiner Menge wie 1 EL hinzufügen (meist zu Hause). Sie kommen mit der üblichen Kaufmenge auf die Liste."
+        }
+      }
+    }
+  }
+}

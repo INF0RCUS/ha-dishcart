@@ -1,0 +1,18 @@
+{
+  "_comment": "Default store categories, copied into storage on first setup in the Home Assistant language. Order = order in the list. IDs never change.",
+  "categories": [
+    { "id": "fruit_vegetables", "emoji": "🥦", "names": { "en": "Fruit & vegetables", "de": "Obst & Gemüse" } },
+    { "id": "bread_bakery", "emoji": "🥖", "names": { "en": "Bread & bakery", "de": "Brot & Gebäck" } },
+    { "id": "dairy_cheese", "emoji": "🧀", "names": { "en": "Dairy & cheese", "de": "Milch & Käse" } },
+    { "id": "meat_fish", "emoji": "🥩", "names": { "en": "Meat & fish", "de": "Fleisch & Fisch" } },
+    { "id": "ingredients_spices", "emoji": "🧂", "names": { "en": "Ingredients & spices", "de": "Zutaten & Gewürze" } },
+    { "id": "grain_products", "emoji": "🍝", "names": { "en": "Grain products", "de": "Getreideprodukte" } },
+    { "id": "snacks_sweets", "emoji": "🍫", "names": { "en": "Snacks & sweets", "de": "Snacks & Süßes" } },
+    { "id": "frozen", "emoji": "🧊", "names": { "en": "Frozen", "de": "Tiefkühl" } },
+    { "id": "beverages", "emoji": "🥤", "names": { "en": "Beverages", "de": "Getränke" } },
+    { "id": "household", "emoji": "🧽", "names": { "en": "Household", "de": "Haushalt" } },
+    { "id": "care_health", "emoji": "🧴", "names": { "en": "Care & health", "de": "Pflege & Gesundheit" } },
+    { "id": "pets", "emoji": "🐾", "names": { "en": "Pets", "de": "Tierbedarf" } },
+    { "id": "other", "emoji": "📦", "names": { "en": "Other", "de": "Sonstiges" }, "is_fallback": true }
+  ]
+}

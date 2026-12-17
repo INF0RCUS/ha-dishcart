@@ -1,0 +1,136 @@
+# Status of the Home Assistant Integration Quality Scale rules for Dishcart.
+# https://developers.home-assistant.io/docs/core/integration-quality-scale/rules
+# Every rule is "done", "todo" or "exempt" (exempt always with a reason).
+# Dishcart talks to no device and no cloud itself; it works with to-do
+# entities that already exist in Home Assistant.
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: dishcart.add_dish_to_list is registered in async_setup and answers "not loaded" while no entry is loaded.
+  appropriate-polling:
+    status: exempt
+    comment: No polling. Dishcart reacts to state events of the mirrored to-do entities.
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: exempt
+    comment: No third-party Python requirements.
+  docs-actions:
+    status: done
+    comment: README section "Actions".
+  docs-conditions:
+    status: exempt
+    comment: No conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: No triggers.
+  entity-event-setup:
+    status: exempt
+    comment: No entities yet.
+  entity-unique-id:
+    status: exempt
+    comment: No entities yet.
+  has-entity-name:
+    status: exempt
+    comment: No entities yet.
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: Nothing to connect to during setup; the setup has no input.
+  test-before-setup:
+    status: done
+    comment: >-
+      The storage is checked during setup (ConfigEntryError if it is too new).
+      The Bring! list is optional, so setup continues without it ("continue
+      setup" approach of the rule): the mirror waits until the list is
+      available and keeps changes in its outbox.
+  unique-config-entry: done
+  # Silver
+  action-exceptions:
+    status: done
+    comment: Unknown or ambiguous dishes and "not loaded" raise ServiceValidationError with translated messages.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters:
+    status: done
+    comment: The setup asks nothing; the README says so.
+  entity-unavailable:
+    status: exempt
+    comment: No entities yet.
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: bring_sync.py logs once at info level when the mirrored list cannot be reached and once when it is back.
+  parallel-updates:
+    status: exempt
+    comment: No entity platforms.
+  reauthentication-flow:
+    status: exempt
+    comment: No own authentication; Bring! and Alexa authenticate in their own integrations.
+  test-coverage: done
+  # Gold
+  devices:
+    status: exempt
+    comment: Dishcart does not represent a device.
+  diagnostics:
+    status: done
+    comment: Counts and sync state only; no item names, notes or barcodes, chosen entity IDs redacted.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover.
+  discovery:
+    status: exempt
+    comment: Nothing to discover.
+  docs-data-update: done
+  docs-examples:
+    status: done
+    comment: README has example automations for dishcart.add_dish_to_list.
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: No devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: No devices.
+  entity-category:
+    status: exempt
+    comment: No entities yet.
+  entity-device-class:
+    status: exempt
+    comment: No entities yet.
+  entity-disabled-by-default:
+    status: exempt
+    comment: No entities yet.
+  entity-translations:
+    status: exempt
+    comment: No entities yet.
+  exception-translations: done
+  icon-translations:
+    status: done
+    comment: The action icon is in icons.json; there are no entities.
+  reconfiguration-flow:
+    status: exempt
+    comment: Setup has no parameters; all settings are in the options flow.
+  repair-issues:
+    status: done
+    comment: Repair issue when the chosen Bring! or Alexa list does not exist; the user picks another list in the options.
+  stale-devices:
+    status: exempt
+    comment: No devices.
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No third-party library.
+  inject-websession:
+    status: exempt
+    comment: Dishcart makes no HTTP requests.
+  strict-typing: done

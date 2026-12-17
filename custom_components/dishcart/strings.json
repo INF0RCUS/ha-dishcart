@@ -1,0 +1,178 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Dishcart",
+        "description": "Dishcart adds a categorised shopping list and a collection of dishes to Home Assistant. You can connect a Bring! list and an Alexa shopping list later in the options."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
+    }
+  },
+  "exceptions": {
+    "storage_too_new": {
+      "message": "Dishcart's data was saved by a newer version of Dishcart and cannot be read by this version. Update Dishcart, or restore a backup made before the update."
+    },
+    "item_not_found": {
+      "message": "The item no longer exists. It may have been removed on another device."
+    },
+    "item_name_exists": {
+      "message": "An item with this name is already on the list."
+    },
+    "category_not_found": {
+      "message": "The store category no longer exists."
+    },
+    "fallback_category": {
+      "message": "The category \"Other\" cannot be removed."
+    },
+    "invalid_category_order": {
+      "message": "The new order must contain every store category exactly once."
+    },
+    "unit_not_found": {
+      "message": "The unit no longer exists."
+    },
+    "unit_name_exists": {
+      "message": "A unit with this name already exists."
+    },
+    "invalid_barcode": {
+      "message": "This is not a valid EAN or UPC barcode."
+    },
+    "dish_not_found": {
+      "message": "The dish no longer exists. It may have been removed on another device."
+    },
+    "ingredient_not_found": {
+      "message": "The ingredient is no longer part of the dish."
+    },
+    "dish_category_not_found": {
+      "message": "The dish category no longer exists."
+    },
+    "tag_not_found": {
+      "message": "The tag no longer exists."
+    },
+    "invalid_recipe_url": {
+      "message": "A recipe link must start with http:// or https://."
+    },
+    "invalid_purchase_amount": {
+      "message": "Enter an amount such as \"1 l\" or \"500 g\"."
+    },
+    "purchase_amount_not_found": {
+      "message": "There is no usual purchase amount for this item."
+    },
+    "invalid_image_url": {
+      "message": "An image link must start with http:// or https://."
+    },
+    "image_not_found": {
+      "message": "The image no longer exists. Choose it again."
+    },
+    "invalid_image": {
+      "message": "Only JPEG, PNG and WebP images can be uploaded."
+    },
+    "image_too_large": {
+      "message": "The image is too large (at most 5 MB)."
+    },
+    "invalid_backup": {
+      "message": "This file is not a valid Dishcart backup. Nothing was changed."
+    },
+    "backup_too_new": {
+      "message": "This backup was made by a newer Dishcart. Update Dishcart first."
+    },
+    "unknown_dish": {
+      "message": "There is no dish with this name or ID."
+    },
+    "dish_name_ambiguous": {
+      "message": "Several dishes have this name. Use the dish ID instead (shown in the dish editor) or rename one of them."
+    },
+    "not_loaded": {
+      "message": "Dishcart is not set up or not loaded."
+    },
+    "card_not_found": {
+      "message": "The card no longer exists. It may have been removed on another device."
+    },
+    "invalid_card_number": {
+      "message": "This number does not fit the barcode type. Check the number or choose another type."
+    },
+    "suggestion_not_found": {
+      "message": "The suggestion no longer exists."
+    },
+    "undo_not_available": {
+      "message": "The added ingredients can no longer be taken back."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dishcart settings",
+        "data": {
+          "merge_quantities": "Merge quantities",
+          "keep_done_days": "Keep recently bought items",
+          "bring_entity_id": "Bring! list (mirror)",
+          "bring_sync_enabled": "Bring! sync",
+          "alexa_entity_id": "Alexa shopping list (inbox)",
+          "product_lookup": "Look up product names (OpenFoodFacts)",
+          "default_portions": "Default portions",
+          "show_in_sidebar": "Show in sidebar"
+        },
+        "data_description": {
+          "merge_quantities": "When an item that is already on the list is added again, add up the quantities (1 l + 500 ml = 1.5 l). If off, the item is only reported as already on the list.",
+          "keep_done_days": "Checked items are removed automatically after this many days.",
+          "bring_entity_id": "Optional. A Bring! to-do list (or another to-do list that can add, change and remove items) that mirrors the Dishcart list in both directions. Quantity and note are written to the item description. Leave empty to use Dishcart on its own; the connection is then forgotten.",
+          "bring_sync_enabled": "Switch off to pause the mirror. Changes are kept and sent when it is switched on again.",
+          "alexa_entity_id": "Optional. The Alexa shopping list from the Alexa Devices integration. Items added with Alexa are moved to the Dishcart list (and so to Bring!) and removed from the Alexa list.",
+          "product_lookup": "After a barcode scan, the card asks OpenFoodFacts for the product name. Only the barcode number is sent, straight from the phone or browser; Home Assistant itself does not connect. Switch off to enter names yourself; remembered barcodes keep working.",
+          "default_portions": "Base portions for new dishes. Amounts in a dish are entered for this many portions; the dish view can scale them.",
+          "show_in_sidebar": "Adds Dishcart as its own page in the sidebar for all users, filling the screen without a dashboard. The card for dashboards stays available."
+        }
+      },
+      "first_sync": {
+        "title": "Connect the list",
+        "description": "How should Dishcart join its list and {entity_id} for the first time? Later changes are synced automatically in both directions.",
+        "data": {
+          "bring_first_sync": "First sync"
+        }
+      }
+    },
+    "error": {
+      "list_not_supported": "This to-do list cannot add, change and remove items, so it cannot be used as a mirror.",
+      "same_list": "The inbox empties its list, so it cannot be the same list as the Bring! mirror."
+    }
+  },
+  "selector": {
+    "bring_first_sync": {
+      "options": {
+        "merge": "Merge: keep the items of both lists; quantities of items on both are added up",
+        "replace": "Replace: the open items of the Dishcart list become those of the Bring! list"
+      }
+    }
+  },
+  "issues": {
+    "bring_entity_missing": {
+      "title": "Dishcart: mirrored list not found",
+      "description": "The to-do list {entity_id} chosen as the Bring! mirror does not exist. Changes are kept and sent once it is back. If it was removed for good, choose another list or none in the Dishcart options."
+    },
+    "alexa_entity_missing": {
+      "title": "Dishcart: Alexa list not found",
+      "description": "The to-do list {entity_id} chosen as the Alexa inbox does not exist. If it was removed for good, choose another list or none in the Dishcart options."
+    }
+  },
+  "services": {
+    "add_dish_to_list": {
+      "name": "Add dish to shopping list",
+      "description": "Puts the ingredients of a dish on the Dishcart shopping list, like \"Add to list\" in the dish view.",
+      "fields": {
+        "dish": {
+          "name": "Dish",
+          "description": "Name or ID of the dish. Upper and lower case do not matter."
+        },
+        "portions": {
+          "name": "Portions",
+          "description": "Amounts are scaled to this many portions. Without it, the dish's own portions are used."
+        },
+        "include_small_amounts": {
+          "name": "Include small amounts",
+          "description": "Also add ingredients with small amounts such as 1 tbsp (usually at home). They are added with the usual purchase amount."
+        }
+      }
+    }
+  }
+}

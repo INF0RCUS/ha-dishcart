@@ -1,0 +1,26 @@
+{
+  "_comment": "Default dish categories and tags, copied into storage once in the Home Assistant language. IDs never change.",
+  "dish_categories": [
+    { "id": "pasta", "emoji": "🍝", "names": { "en": "Pasta", "de": "Pasta" } },
+    { "id": "soup", "emoji": "🍲", "names": { "en": "Soup", "de": "Suppe" } },
+    { "id": "salad", "emoji": "🥗", "names": { "en": "Salad", "de": "Salat" } },
+    { "id": "meat", "emoji": "🍖", "names": { "en": "Meat", "de": "Fleisch" } },
+    { "id": "fish", "emoji": "🐟", "names": { "en": "Fish", "de": "Fisch" } },
+    { "id": "vegetarian_main", "emoji": "🥦", "names": { "en": "Vegetarian main", "de": "Vegetarisches Hauptgericht" } },
+    { "id": "casserole", "emoji": "🧀", "names": { "en": "Casserole", "de": "Auflauf" } },
+    { "id": "baking", "emoji": "🥧", "names": { "en": "Baking", "de": "Backen" } },
+    { "id": "breakfast", "emoji": "🥐", "names": { "en": "Breakfast", "de": "Frühstück" } },
+    { "id": "dessert", "emoji": "🍰", "names": { "en": "Dessert", "de": "Dessert" } },
+    { "id": "snack", "emoji": "🥨", "names": { "en": "Snack", "de": "Snack" } }
+  ],
+  "tags": [
+    { "id": "oven", "emoji": "🔥", "names": { "en": "Oven", "de": "Backofen" } },
+    { "id": "vegetarian", "emoji": "🌱", "names": { "en": "Vegetarian", "de": "Vegetarisch" } },
+    { "id": "vegan", "emoji": "🌿", "names": { "en": "Vegan", "de": "Vegan" } },
+    { "id": "meat", "emoji": "🥩", "names": { "en": "Meat", "de": "Fleisch" } },
+    { "id": "fish", "emoji": "🐟", "names": { "en": "Fish", "de": "Fisch" } },
+    { "id": "quick", "emoji": "⏱️", "names": { "en": "Quick", "de": "Schnell" } },
+    { "id": "cheap", "emoji": "💶", "names": { "en": "Cheap", "de": "Günstig" } },
+    { "id": "meal_prep", "emoji": "📦", "names": { "en": "Meal prep", "de": "Vorkochen" } }
+  ]
+}

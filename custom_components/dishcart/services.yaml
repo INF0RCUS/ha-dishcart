@@ -1,0 +1,20 @@
+add_dish_to_list:
+  fields:
+    dish:
+      required: true
+      example: "Example soup"
+      selector:
+        text:
+    portions:
+      required: false
+      example: 4
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    include_small_amounts:
+      required: false
+      default: false
+      selector:
+        boolean:

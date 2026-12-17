@@ -1,0 +1,16 @@
+{
+  "_comment": "Default units, copied into storage on first setup in the Home Assistant language. factor converts to the base unit of the dimension (g for mass, ml for volume). Aliases are extra spellings recognised in free text, in all languages. small_amount marks units whose ingredients are usually at home. IDs never change.",
+  "units": [
+    { "id": "g", "dimension": "mass", "factor": "1", "names": { "en": "g", "de": "g" }, "aliases": ["gram", "grams", "gramm", "gr"] },
+    { "id": "kg", "dimension": "mass", "factor": "1000", "names": { "en": "kg", "de": "kg" }, "aliases": ["kilogram", "kilograms", "kilogramm", "kilo", "kilos"] },
+    { "id": "ml", "dimension": "volume", "factor": "1", "names": { "en": "ml", "de": "ml" }, "aliases": ["millilitre", "millilitres", "milliliter", "milliliters"] },
+    { "id": "l", "dimension": "volume", "factor": "1000", "names": { "en": "l", "de": "l" }, "aliases": ["litre", "litres", "liter", "liters", "ltr"] },
+    { "id": "piece", "dimension": "other", "factor": "1", "names": { "en": "pc", "de": "Stk." }, "aliases": ["piece", "pieces", "pcs", "stück", "stk"] },
+    { "id": "tbsp", "dimension": "other", "factor": "1", "names": { "en": "tbsp", "de": "EL" }, "aliases": ["tablespoon", "tablespoons", "esslöffel"], "small_amount": true },
+    { "id": "tsp", "dimension": "other", "factor": "1", "names": { "en": "tsp", "de": "TL" }, "aliases": ["teaspoon", "teaspoons", "teelöffel"], "small_amount": true },
+    { "id": "pinch", "dimension": "other", "factor": "1", "names": { "en": "pinch", "de": "Prise" }, "aliases": ["pinches", "prisen"], "small_amount": true },
+    { "id": "can", "dimension": "other", "factor": "1", "names": { "en": "can", "de": "Dose" }, "aliases": ["cans", "tin", "tins", "dosen"] },
+    { "id": "pack", "dimension": "other", "factor": "1", "names": { "en": "pack", "de": "Pck." }, "aliases": ["packs", "package", "packages", "packung", "packungen", "pckg", "pkg"] },
+    { "id": "bunch", "dimension": "other", "factor": "1", "names": { "en": "bunch", "de": "Bund" }, "aliases": ["bunches", "bünde"] }
+  ]
+}

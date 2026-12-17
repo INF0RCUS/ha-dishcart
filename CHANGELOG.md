@@ -7,6 +7,25 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-17
+
+### Fixed
+
+- Sidebar page: customer cards, dialogs and the edit menu open full screen
+  again instead of being cut off at the edges of a panel.
+- Menus and dialogs (add or change an item, scan, confirm) open centred on
+  the screen and stay above the on-screen keyboard on phones, so their
+  buttons are no longer hidden.
+
+### Changed
+
+- Sidebar page: buttons, input fields, tiles, dialogs and menus on every tab
+  and in the settings follow the theme's rounding.
+- Customer card screen: dark background in the card's colour with the name
+  on top, and the barcode with its number on a bright, rounded white panel.
+- Customer cards: the "New card" button sits at the bottom right of the
+  cards instead of taking a row of its own above them.
+
 ## [1.0.4] - 2026-12-17
 
 ### Fixed
@@ -80,7 +99,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.1...v1.0.2

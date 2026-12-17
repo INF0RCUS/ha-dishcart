@@ -142,6 +142,25 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
     opacity: 0.5;
     cursor: default;
   }
+  /* The part of a menu or dialog above its buttons. When the space is
+     short (small screen, keyboard open) only this part scrolls, so the
+     buttons stay visible and are never cut off by the rounded corners.
+     The small padding keeps the focus ring of the fields visible inside
+     the scrolling area. */
+  .overlay-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    margin: -4px;
+    padding: 4px;
+  }
+  .overlay-body + .actions {
+    flex: none;
+  }
   .secondary {
     color: var(--secondary-text-color);
     font-size: 0.9em;
@@ -342,13 +361,18 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         color: var(--primary-text-color);
         border-radius: var(--dishcart-dialog-radius, 12px);
       }
-      /* With the keyboard open: just above it, clear of the status bar. */
+      /* With the keyboard open: right above it and right below the status
+         bar, so the overlay gets all the room that is left; a thin gap keeps
+         its edge visible. */
       :host([keyboard]) .dialog {
         top: calc(
           var(--dishcart-viewport-top, 0px) + var(--dishcart-viewport-height, 100vh) -
-            12px
+            2px
         );
         transform: translate(-50%, -100%);
+        max-height: calc(
+          var(--dishcart-viewport-height, 100vh) - 6px - env(safe-area-inset-top, 0px)
+        );
       }
       .actions {
         display: flex;
@@ -1140,15 +1164,17 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         aria-label=${e("purchase.title")}
         @submit=${this.save}
       >
-        <h3>${e("purchase.title")}</h3>
-        <p class="secondary">${e("purchase.hint")}</p>
-        <input
-          .value=${this.quantity}
-          placeholder=${e("purchase.placeholder")}
-          aria-label=${e("purchase.title")}
-          @input=${e=>{this.quantity=e.target.value}}
-        />
-        ${this.error?q`<p class="error" role="alert">${this.error}</p>`:""}
+        <div class="overlay-body">
+          <h3>${e("purchase.title")}</h3>
+          <p class="secondary">${e("purchase.hint")}</p>
+          <input
+            .value=${this.quantity}
+            placeholder=${e("purchase.placeholder")}
+            aria-label=${e("purchase.title")}
+            @input=${e=>{this.quantity=e.target.value}}
+          />
+          ${this.error?q`<p class="error" role="alert">${this.error}</p>`:""}
+        </div>
         <div class="actions">
           <button
             type="button"
@@ -1189,7 +1215,7 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         max-height: calc(
           var(--dishcart-viewport-height, 100vh) - 24px - env(safe-area-inset-top, 0px)
         );
-        overflow: auto;
+        overflow: hidden;
         width: min(90vw, 400px);
         box-sizing: border-box;
         padding: 16px;
@@ -1203,13 +1229,18 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         flex-direction: column;
         gap: var(--dishcart-gap);
       }
-      /* With the keyboard open: just above it, clear of the status bar. */
+      /* With the keyboard open: right above it and right below the status
+         bar, so the overlay gets all the room that is left; a thin gap keeps
+         its edge visible. */
       :host([keyboard]) .dialog {
         top: calc(
           var(--dishcart-viewport-top, 0px) + var(--dishcart-viewport-height, 100vh) -
-            12px
+            2px
         );
         transform: translate(-50%, -100%);
+        max-height: calc(
+          var(--dishcart-viewport-height, 100vh) - 6px - env(safe-area-inset-top, 0px)
+        );
       }
       h3 {
         margin: 0;
@@ -1679,56 +1710,58 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         @submit=${e=>{e.preventDefault(),this.emit("sheet-submit")}}
         @keydown=${e=>{"Escape"===e.key&&this.emit("sheet-cancel")}}
       >
-        <h2>${n}</h2>
-        ${this.hint?q`<p class="secondary hint">${this.hint}</p>`:""}
-        ${"edit"===this.mode||this.nameEditable?q`<label>
-                ${this.t("sheet.name")}
-                <input
-                  id="name"
-                  .value=${e.name}
-                  required
-                  maxlength="200"
-                  @input=${e=>{this.set("name",e.target.value)}}
-                />
-              </label>`:""}
-        <label>
-          ${this.t("sheet.quantity")}
-          <input
-            id="quantity"
-            .value=${e.quantity}
-            maxlength="100"
-            placeholder=${this.t("sheet.quantity_placeholder")}
-            @input=${e=>{this.set("quantity",e.target.value)}}
-          />
-        </label>
-        ${this.renderChips(i,"quantity")}
-        <label>
-          ${this.t("sheet.note")}
-          <input
-            .value=${e.note}
-            maxlength="200"
-            placeholder=${this.t("sheet.note_placeholder")}
-            @input=${e=>{this.set("note",e.target.value)}}
-          />
-        </label>
-        ${this.renderChips(r,"note")}
-        <label>
-          ${this.t("sheet.category")}
-          <select
-            .value=${e.categoryId}
-            @change=${e=>{this.set("categoryId",e.target.value)}}
-          >
-            ${"add"===this.mode?q`<option value="" ?selected=${""===e.categoryId}>
-                    ${this.t("sheet.category_auto")}
-                  </option>`:""}
-            ${this.categories.map(t=>q`<option
-                  value=${t.id}
-                  ?selected=${e.categoryId===t.id}
-                >
-                  ${t.emoji} ${t.name}
-                </option>`)}
-          </select>
-        </label>
+        <div class="overlay-body">
+          <h2>${n}</h2>
+          ${this.hint?q`<p class="secondary hint">${this.hint}</p>`:""}
+          ${"edit"===this.mode||this.nameEditable?q`<label>
+                  ${this.t("sheet.name")}
+                  <input
+                    id="name"
+                    .value=${e.name}
+                    required
+                    maxlength="200"
+                    @input=${e=>{this.set("name",e.target.value)}}
+                  />
+                </label>`:""}
+          <label>
+            ${this.t("sheet.quantity")}
+            <input
+              id="quantity"
+              .value=${e.quantity}
+              maxlength="100"
+              placeholder=${this.t("sheet.quantity_placeholder")}
+              @input=${e=>{this.set("quantity",e.target.value)}}
+            />
+          </label>
+          ${this.renderChips(i,"quantity")}
+          <label>
+            ${this.t("sheet.note")}
+            <input
+              .value=${e.note}
+              maxlength="200"
+              placeholder=${this.t("sheet.note_placeholder")}
+              @input=${e=>{this.set("note",e.target.value)}}
+            />
+          </label>
+          ${this.renderChips(r,"note")}
+          <label>
+            ${this.t("sheet.category")}
+            <select
+              .value=${e.categoryId}
+              @change=${e=>{this.set("categoryId",e.target.value)}}
+            >
+              ${"add"===this.mode?q`<option value="" ?selected=${""===e.categoryId}>
+                      ${this.t("sheet.category_auto")}
+                    </option>`:""}
+              ${this.categories.map(t=>q`<option
+                    value=${t.id}
+                    ?selected=${e.categoryId===t.id}
+                  >
+                    ${t.emoji} ${t.name}
+                  </option>`)}
+            </select>
+          </label>
+        </div>
         <div class="actions">
           ${"edit"===this.mode?q`<button
                   type="button"
@@ -1777,7 +1810,7 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         max-height: calc(
           var(--dishcart-viewport-height, 100vh) - 24px - env(safe-area-inset-top, 0px)
         );
-        overflow: auto;
+        overflow: hidden;
         z-index: 11;
         width: min(600px, calc(100vw - 24px));
         box-sizing: border-box;
@@ -1793,13 +1826,22 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         border-radius: var(--dishcart-sheet-radius, 16px);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
       }
-      /* With the keyboard open: just above it, clear of the status bar. */
+      /* With the keyboard open: right above it and right below the status
+         bar, so the overlay gets all the room that is left; a thin gap keeps
+         its edge visible. */
       :host([keyboard]) .sheet {
         top: calc(
           var(--dishcart-viewport-top, 0px) + var(--dishcart-viewport-height, 100vh) -
-            12px
+            2px
         );
         transform: translate(-50%, -100%);
+        max-height: calc(
+          var(--dishcart-viewport-height, 100vh) - 6px - env(safe-area-inset-top, 0px)
+        );
+      }
+      /* With the keyboard open: labels a little closer to their fields. */
+      :host([keyboard]) label {
+        gap: 2px;
       }
       h2 {
         margin: 0;
@@ -1897,13 +1939,18 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         border-radius: var(--dishcart-sheet-radius, 16px);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
       }
-      /* With the keyboard open: just above it, clear of the status bar. */
+      /* With the keyboard open: right above it and right below the status
+         bar, so the overlay gets all the room that is left; a thin gap keeps
+         its edge visible. */
       :host([keyboard]) .dialog {
         top: calc(
           var(--dishcart-viewport-top, 0px) + var(--dishcart-viewport-height, 100vh) -
-            12px
+            2px
         );
         transform: translate(-50%, -100%);
+        max-height: calc(
+          var(--dishcart-viewport-height, 100vh) - 6px - env(safe-area-inset-top, 0px)
+        );
       }
       h2 {
         margin: 0;

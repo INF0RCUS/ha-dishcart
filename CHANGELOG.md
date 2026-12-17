@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-17
+
+### Fixed
+
+- Phones: with the keyboard open, menus and dialogs use the room up to the
+  keyboard and the status bar, so the menu for an item fits without
+  scrolling. If space is still short, only the fields scroll and the
+  buttons stay visible instead of being cut off.
+
 ## [1.0.7] - 2026-12-17
 
 ### Changed
@@ -126,7 +135,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.4...v1.0.5

@@ -77,7 +77,7 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
     opacity: 0.5;
     cursor: default;
   }
-  input,
+  input:not([type="checkbox"], [type="radio"]),
   select {
     font: inherit;
     color: var(--primary-text-color);
@@ -87,6 +87,60 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
     min-height: var(--dishcart-touch);
     padding: 0 12px;
     box-sizing: border-box;
+  }
+  /* Checkboxes and option buttons are drawn here instead of by the browser.
+     The browser's own look ignores the theme and differs per device: iOS
+     shows an unchecked box as a filled black circle on dark themes. The
+     rounding follows the theme like the other controls: slightly rounded
+     with the default theme, a circle with strongly rounded themes. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--secondary-text-color);
+    background-color: transparent;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  input[type="checkbox"] {
+    border-radius: min(11px, calc(var(--dishcart-control-radius, 8px) / 2));
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+    /* A check mark in the colour of text on the primary colour. CSS cannot
+       pass a theme variable into an image, so it uses that variable's
+       usual value (white), as the primary buttons do as their fallback. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  input[type="radio"]:checked {
+    border-color: var(--primary-color);
+    background-image: radial-gradient(
+      circle,
+      var(--primary-color) 0 5px,
+      transparent 5.5px
+    );
+    background-size: 100% 100%;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
   .secondary {
     color: var(--secondary-text-color);
@@ -504,6 +558,8 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         position: absolute;
         opacity: 0;
         inset: 0;
+        width: 100%;
+        height: 100%;
         margin: 0;
         cursor: pointer;
       }
@@ -1329,19 +1385,18 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         border-bottom: 1px solid var(--divider-color);
         cursor: pointer;
       }
-      .ingredients input {
-        width: 22px;
-        height: 22px;
-        min-height: auto;
-        flex: none;
-      }
       .text {
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         column-gap: 8px;
       }
+      /* Hints always start a line of their own under name and amount, so
+         every row looks the same whatever the length of the name. */
       .hint {
+        flex-basis: 100%;
         font-size: 0.85em;
         color: var(--secondary-text-color);
         font-style: italic;
@@ -1460,11 +1515,6 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         align-items: center;
         gap: 8px;
         min-height: var(--dishcart-touch);
-      }
-      .hidden-switch input {
-        min-height: auto;
-        width: 20px;
-        height: 20px;
       }
       ul {
         list-style: none;
@@ -2080,9 +2130,6 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         cursor: pointer;
       }
       .choice input {
-        min-height: auto;
-        width: 20px;
-        height: 20px;
         margin-top: 2px;
       }
       dl {
@@ -2523,11 +2570,6 @@ function e(e,t,i,r){var n,a=arguments.length,s=a<3?t:null===r?r=Object.getOwnPro
         gap: 6px;
         min-height: var(--dishcart-touch);
         font-size: 0.9em;
-      }
-      .small input {
-        min-height: auto;
-        width: 20px;
-        height: 20px;
       }
     `]}};e([ue({attribute:!1})],vr.prototype,"api",void 0),e([ue({attribute:!1})],vr.prototype,"payload",void 0),e([ue({attribute:!1})],vr.prototype,"dishes",void 0),e([ue()],vr.prototype,"language",void 0),e([ue({type:Boolean})],vr.prototype,"isAdmin",void 0),e([pe()],vr.prototype,"error",void 0),e([pe()],vr.prototype,"busy",void 0),e([pe()],vr.prototype,"confirm",void 0),e([pe()],vr.prototype,"newCategory",void 0),e([pe()],vr.prototype,"newEmoji",void 0),e([pe()],vr.prototype,"newUnit",void 0),vr=e([le("dishcart-settings-view")],vr);const wr="dishcart-card",$r={list:"card.list",dishes:"card.dishes",cards:"card.cards"};let _r=class extends oe{constructor(){super(...arguments),this.panel=!1,this.narrow=!1,this.config={type:`custom:${wr}`},this.history=[],this.productLookup=!1,this.defaultPortions=2,this.view={name:"list"},this.startViewApplied=!1,this.error="",this.onVisibilityChange=()=>{"visible"===document.visibilityState&&this.updateWakeLock()}}setConfig(e){this.config={...e}}getCardSize(){return 3+(this.payload?.items.filter(e=>"open"===e.status).length??0)}static getConfigElement(){return document.createElement("dishcart-card-editor")}static getStubConfig(){return{type:`custom:${wr}`}}get language(){return this.hass?.locale.language??this.hass?.language??"en"}connectedCallback(){super.connectedCallback(),this.subscribe(),document.addEventListener("visibilitychange",this.onVisibilityChange),this.updateWakeLock()}disconnectedCallback(){super.disconnectedCallback(),this.stopSubscription(),document.removeEventListener("visibilitychange",this.onVisibilityChange),this.releaseWakeLock()}willUpdate(e){e.has("hass")&&this.hass&&!this.api&&(this.api=new we(this.hass),this.subscribe()),e.has("config")&&(this.updateWakeLock(),this.startViewApplied||(this.startViewApplied=!0,this.view={name:this.startTab()})),e.has("config")&&!this.showCards&&this.isCardsView()&&(this.view={name:"list"})}get showCards(){return!1!==this.config.show_cards}tabs(){return this.showCards?["list","dishes","cards"]:["list","dishes"]}startTab(){const e=this.config.start_view??"list";return this.tabs().includes(e)?e:"list"}isCardsView(){const e=this.view.name;return"cards"===e||"card"===e||"card-editor"===e}subscribe(){if(!this.api||!this.isConnected||this.unsubscribe)return;const e=this.api;this.unsubscribe=e.subscribeList(e=>{this.payload=e,this.error=""}),this.unsubscribe.catch(e=>{this.unsubscribe=void 0,this.error=Ee(this.language,fe(e).code)}),this.unsubscribeDishes=e.subscribeDishes(e=>{this.dishes=e}),this.unsubscribeDishes.catch(e=>{this.unsubscribeDishes=void 0,this.error=Ee(this.language,fe(e).code)}),this.unsubscribeCards=e.subscribeCards(e=>{this.cards=e}),this.unsubscribeCards.catch(e=>{this.unsubscribeCards=void 0,this.error=Ee(this.language,fe(e).code)}),this.loadHistory(),this.loadConfig()}async stopSubscription(){const e=[this.unsubscribe,this.unsubscribeDishes,this.unsubscribeCards];this.unsubscribe=void 0,this.unsubscribeDishes=void 0,this.unsubscribeCards=void 0;for(const t of e)if(t)try{await(await t)()}catch{}}async loadHistory(){if(this.api)try{this.history=await this.api.suggestions()}catch{this.history=[]}}async loadConfig(){if(this.api)try{const e=await this.api.getConfig();this.productLookup=e.product_lookup,this.defaultPortions=e.default_portions}catch{}}async updateWakeLock(){if(this.config.keep_screen_on&&this.isConnected){if("wakeLock"in navigator&&!this.wakeLock)try{this.wakeLock=await navigator.wakeLock.request("screen")}catch{this.wakeLock=void 0}}else await this.releaseWakeLock()}async releaseWakeLock(){const e=this.wakeLock;this.wakeLock=void 0,await(e?.release().catch(()=>{}))}go(e){this.view=e}backTarget(){const e=this.view;switch(e.name){case"dish":return{name:"dishes"};case"editor":case"card-editor":case"settings":return e.back;default:return}}titleText(){const e=this.language;switch(this.view.name){case"settings":return Ce(e,"card.settings");case"editor":return Ce(e,this.view.dishId?"card.edit_dish":"card.new_dish");case"card-editor":return Ce(e,this.view.cardId?"card.edit_card":"card.new_card");case"dish":return Ce(e,"card.dishes");default:return this.panel?"Dishcart":this.config.title??Ce(e,"card.default_title")}}showMenuButton(){return this.panel&&(this.narrow||"always_hidden"===this.hass?.dockedSidebar)}toggleMenu(){this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:!0,composed:!0}))}render(){const e=this.language,t=this.hass?.user?.is_admin??!1,i=this.backTarget(),r=this.currentTab();return q`
       <ha-card class=${this.config.compact?"compact":""}>

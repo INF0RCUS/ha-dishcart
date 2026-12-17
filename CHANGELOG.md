@@ -7,6 +7,19 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-17
+
+### Changed
+
+- Dish view: hints such as "Small amount, usually at home" always appear on
+  their own line under the ingredient.
+
+### Fixed
+
+- Checkboxes and option buttons follow the theme (colour and rounding)
+  instead of the browser's look. On iPhones with a dark theme, unchecked
+  boxes showed as filled black circles.
+
 ## [1.0.6] - 2026-12-17
 
 ### Changed
@@ -113,7 +126,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.3...v1.0.4

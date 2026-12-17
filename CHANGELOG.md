@@ -7,6 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-17
+
+### Changed
+
+- Sidebar page: menus and dialogs use the same glass look from the theme as
+  the panels instead of a solid background.
+
+### Fixed
+
+- Phones: with the keyboard open, menus and dialogs sit just above the
+  keyboard instead of reaching into the status bar.
+- Dish editor: the buttons to move and remove an ingredient no longer
+  overlap the category field, and the amount field shows a short example.
+
 ## [1.0.5] - 2026-12-17
 
 ### Fixed
@@ -99,7 +113,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.2...v1.0.3

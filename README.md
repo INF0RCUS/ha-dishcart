@@ -3,7 +3,7 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.0.8.** Shopping list, dishes, portions, photos, backup,
+> **Status: 1.1.0.** Shopping list, dishes, portions, photos, backup,
 > automations, customer cards and a sidebar page are done. What changed in
 > each version is in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -127,7 +127,9 @@ Using the list:
 
 The **Dishes** tab shows all dishes as tiles or as a list, with a search
 field, a category filter and tag filters (a dish must have every selected
-tag). Hidden dishes appear only with "Show hidden".
+tag). Hidden dishes appear only with "Show hidden". The dice button next to
+the search opens a random dish from the ones shown, so filter first to pick,
+for example, a random quick vegetarian dish.
 
 - **New dish**: name, photo, portions (the amounts are for this many),
   category, tags, ingredients (quantity as text, e.g. "500 g" or "1 can",
@@ -144,7 +146,9 @@ tag). Hidden dishes appear only with "Show hidden".
   steps (e.g. 333 g → 335 g), pieces and cans up to whole numbers, small
   amounts up to halves. Amounts written as text stay as they are. The usual
   purchase amount (e.g. milk 1 l) does not scale.
-- **Open a dish**: all ingredients are selected, except **small amounts**
+- **Open a dish**: all ingredients are selected, except ingredients marked
+  **as needed** in the dish editor (e.g. several sauces to choose from) and
+  **small amounts**
   (tbsp, tsp, pinch or other units marked as small; also written as
   "eine Prise" or "1 Prise Salz"). Those show a hint;
   ingredients that are already on the list are marked too. When you select a
@@ -291,14 +295,15 @@ Dishcart offers one action for automations and scripts.
 ### `dishcart.add_dish_to_list`
 
 Puts the ingredients of a dish on the shopping list, like **Add to list** in
-the dish view: every ingredient except small amounts (such as 1 tbsp), with
-the amounts scaled to the portions.
+the dish view: every ingredient except small amounts (such as 1 tbsp) and
+ingredients marked "as needed", with the amounts scaled to the portions.
 
 | Field | Required | Description |
 |---|---|---|
 | `dish` | yes | Name or ID of the dish. Upper and lower case and extra spaces do not matter. If two dishes have the same name, the action fails; use the ID or rename one. |
 | `portions` | no | 1–99. Without it, the dish's own portions are used. |
 | `include_small_amounts` | no | `true` also adds small amounts, with the usual purchase amount. Default `false`. |
+| `include_optional` | no | `true` also adds ingredients marked "as needed". Default `false`. |
 
 With `response_variable` the action returns the dish, the portions and for
 every ingredient whether it was `added`, `merged`, `reopened` or

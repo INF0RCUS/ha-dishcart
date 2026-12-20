@@ -8,6 +8,8 @@ list, like "Add to list" in the dish view:
 * ``portions``: optional; amounts are scaled like in the dish view.
 * ``include_small_amounts``: small amounts (e.g. 1 tbsp) are left out unless
   this is true; then they use the usual purchase amount.
+* ``include_optional``: ingredients marked "as needed" are left out unless
+  this is true.
 
 With ``response_variable`` the action returns what happened per item.
 """
@@ -37,6 +39,7 @@ SERVICE_ADD_DISH_TO_LIST: Final = "add_dish_to_list"
 ATTR_DISH: Final = "dish"
 ATTR_PORTIONS: Final = "portions"
 ATTR_INCLUDE_SMALL_AMOUNTS: Final = "include_small_amounts"
+ATTR_INCLUDE_OPTIONAL: Final = "include_optional"
 
 ADD_DISH_TO_LIST_SCHEMA: Final = vol.Schema(
     {
@@ -47,6 +50,7 @@ ADD_DISH_TO_LIST_SCHEMA: Final = vol.Schema(
             vol.Coerce(int), vol.Range(min=MIN_PORTIONS, max=MAX_PORTIONS)
         ),
         vol.Optional(ATTR_INCLUDE_SMALL_AMOUNTS, default=False): cv.boolean,
+        vol.Optional(ATTR_INCLUDE_OPTIONAL, default=False): cv.boolean,
     }
 )
 
@@ -92,7 +96,9 @@ def _add_dish_to_list(
     dish = book.find_dish(data[ATTR_DISH])
     portions: int = data.get(ATTR_PORTIONS, dish.portions)
     ingredient_ids = book.default_ingredient_ids(
-        dish, include_small_amounts=data[ATTR_INCLUDE_SMALL_AMOUNTS]
+        dish,
+        include_small_amounts=data[ATTR_INCLUDE_SMALL_AMOUNTS],
+        include_optional=data[ATTR_INCLUDE_OPTIONAL],
     )
     added = book.async_add_to_list(dish.id, ingredient_ids, portions)
     return {

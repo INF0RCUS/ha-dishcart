@@ -171,6 +171,10 @@
         "include_small_amounts": {
           "name": "Include small amounts",
           "description": "Also add ingredients with small amounts such as 1 tbsp (usually at home). They are added with the usual purchase amount."
+        },
+        "include_optional": {
+          "name": "Include as-needed ingredients",
+          "description": "Also add ingredients marked \"as needed\", such as one of several sauces to choose from."
         }
       }
     }

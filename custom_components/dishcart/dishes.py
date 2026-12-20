@@ -68,13 +68,15 @@ class IngredientInput:
 
     ``quantity`` is text such as "500 g"; it is read like list input and kept
     as text where Dishcart cannot read it. ``ingredient_id`` is set for an
-    ingredient that already exists in the dish.
+    ingredient that already exists in the dish. ``optional`` marks an
+    ingredient that is only bought when wanted.
     """
 
     name: str
     quantity: str | None = None
     category_id: str | None = None
     ingredient_id: str | None = None
+    optional: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,18 +194,29 @@ class DishBook:
         return matches[0]
 
     def default_ingredient_ids(
-        self, dish: Dish, *, include_small_amounts: bool = False
+        self,
+        dish: Dish,
+        *,
+        include_small_amounts: bool = False,
+        include_optional: bool = False,
     ) -> list[str]:
         """Return the ingredients the dish view selects at first.
 
-        That is every ingredient except small amounts, which are
-        usually at home; ``include_small_amounts`` selects them too.
+        That is every ingredient except small amounts, which are usually at
+        home, and optional ingredients, which are only bought when wanted.
+        ``include_small_amounts`` and ``include_optional`` select those too.
+
+        Example: pasta (250 g), salt (1 pinch) and two optional sauces give
+        only the pasta; with both flags, all four.
         """
         units = self.units
         return [
             ingredient.id
             for ingredient in dish.ingredients
-            if include_small_amounts or not is_small_amount(ingredient.quantity, units)
+            if (include_optional or not ingredient.optional)
+            and (
+                include_small_amounts or not is_small_amount(ingredient.quantity, units)
+            )
         ]
 
     # --- Listeners -----------------------------------------------------------------
@@ -486,6 +499,7 @@ class DishBook:
                     name=name,
                     quantity=quantity,
                     category_id=ingredient_input.category_id,
+                    optional=ingredient_input.optional,
                 )
             )
         return ingredients

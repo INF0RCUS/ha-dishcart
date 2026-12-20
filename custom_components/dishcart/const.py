@@ -15,7 +15,7 @@ NAME: Final = "Dishcart"
 # fixture test.
 STORAGE_KEY: Final = DOMAIN
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 6
+STORAGE_MINOR_VERSION: Final = 7
 
 # ID of the unit for a plain count. A number without a unit ("2", "2x") is
 # read as this unit, as long as it exists in the unit list.

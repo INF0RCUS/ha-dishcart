@@ -399,16 +399,21 @@ class Ingredient:
     ``category_id`` is the store category used when the ingredient goes on
     the list. ``None`` means: pick it like for a typed item (learned,
     catalogue, "Other").
+
+    ``optional`` marks an ingredient that is only bought when wanted, for
+    example one of several sauces to choose from. Like small amounts, it is
+    not selected at first in the dish view.
     """
 
     id: str
     name: str
     quantity: Quantity | None = None
     category_id: str | None = None
+    optional: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
     _KNOWN: ClassVar[frozenset[str]] = frozenset(
-        {"id", "name", "quantity", "category_id"}
+        {"id", "name", "quantity", "category_id", "optional"}
     )
 
     def to_dict(self) -> dict[str, Any]:
@@ -419,6 +424,7 @@ class Ingredient:
             "name": self.name,
             "quantity": self.quantity.to_dict() if self.quantity else None,
             "category_id": self.category_id,
+            "optional": self.optional,
         }
 
     @classmethod
@@ -431,6 +437,7 @@ class Ingredient:
             name=known["name"],
             quantity=Quantity.from_dict(quantity) if quantity else None,
             category_id=known.get("category_id"),
+            optional=bool(known.get("optional", False)),
             extra=extra,
         )
 

@@ -63,6 +63,8 @@ def migrate(old_major: int, old_minor: int, data: StoredData) -> StoredData:
         data = _migrate_1_4_to_1_5(data)
     if old_major == 1 and old_minor < 6:
         data = _migrate_1_5_to_1_6(data)
+    if old_major == 1 and old_minor < 7:
+        data = _migrate_1_6_to_1_7(data)
     _LOGGER.debug(
         "Storage migrated from %s.%s to %s.%s",
         old_major,
@@ -147,6 +149,20 @@ def _migrate_1_5_to_1_6(data: StoredData) -> StoredData:
     """
     data = copy.deepcopy(data)
     data.setdefault("customer_cards", [])
+    return data
+
+
+def _migrate_1_6_to_1_7(data: StoredData) -> StoredData:
+    """Mark every stored ingredient as not optional.
+
+    Format 1.7 adds the ingredient flag ``optional`` (bought only when
+    wanted). Ingredients stored before were always selected, so they get
+    ``False`` and behave as before. Nothing else changes.
+    """
+    data = copy.deepcopy(data)
+    for dish in data.get("dishes", []):
+        for ingredient in dish.get("ingredients", []):
+            ingredient.setdefault("optional", False)
     return data
 
 

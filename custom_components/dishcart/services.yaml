@@ -18,3 +18,8 @@ add_dish_to_list:
       default: false
       selector:
         boolean:
+    include_optional:
+      required: false
+      default: false
+      selector:
+        boolean:

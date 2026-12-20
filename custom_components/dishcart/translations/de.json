@@ -171,6 +171,10 @@
         "include_small_amounts": {
           "name": "Kleine Mengen mitnehmen",
           "description": "Auch Zutaten mit kleiner Menge wie 1 EL hinzufügen (meist zu Hause). Sie kommen mit der üblichen Kaufmenge auf die Liste."
+        },
+        "include_optional": {
+          "name": "Zutaten nach Bedarf mitnehmen",
+          "description": "Auch Zutaten hinzufügen, die als „nach Bedarf“ markiert sind, zum Beispiel eine von mehreren Soßen zur Auswahl."
         }
       }
     }

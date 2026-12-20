@@ -7,6 +7,30 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### Added
+
+- Dishes: an ingredient can be marked "As needed" in the dish editor, for
+  example several sauces of which you pick one. Such ingredients are not
+  selected when the dish is opened. The action `dishcart.add_dish_to_list`
+  leaves them out unless `include_optional` is set.
+- Dishes: a dice button next to the search opens a random dish. It picks
+  from the dishes currently shown, so it keeps to the search and filters.
+
+### Changed
+
+- Dish editor: Enter in an ingredient field moves to the next field (name,
+  then amount, then the next ingredient; after the last one a new row is
+  added) instead of saving the dish.
+
+### Fixed
+
+- Tablets and computers with the sidebar shown: menus and dialogs appear in
+  the middle of the Dishcart page and above the sidebar, instead of in the
+  middle of the window, partly hidden behind the sidebar. The same applies
+  to the full-screen view of a customer card.
+
 ## [1.0.8] - 2026-12-17
 
 ### Fixed
@@ -135,7 +159,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.5...v1.0.6

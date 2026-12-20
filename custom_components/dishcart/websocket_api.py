@@ -106,6 +106,7 @@ _INGREDIENT = vol.Schema(
         vol.Optional("quantity"): _OPTIONAL_TEXT_QUANTITY,
         vol.Optional("category_id"): _OPTIONAL_ID,
         vol.Optional("ingredient_id"): _OPTIONAL_ID,
+        vol.Optional("optional", default=False): bool,
     }
 )
 _PORTIONS = vol.All(int, vol.Range(min=MIN_PORTIONS, max=MAX_PORTIONS))
@@ -652,6 +653,7 @@ def _dish_input(msg: dict[str, Any]) -> DishInput:
                 quantity=ingredient.get("quantity"),
                 category_id=ingredient.get("category_id"),
                 ingredient_id=ingredient.get("ingredient_id"),
+                optional=ingredient["optional"],
             )
             for ingredient in msg["ingredients"]
         ],

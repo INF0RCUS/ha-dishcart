@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, UnsupportedStorageVersionError
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
@@ -59,6 +60,9 @@ from .store import DishcartStore, async_remove_all_data
 
 # Dishcart is set up in the UI only (config flow).
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+# Entity platforms; the sensor counts the open items on the list.
+PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 
 @dataclass
@@ -181,6 +185,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DishcartConfigEntry) -> 
             hass, remove_old_done_items, timedelta(hours=CLEANUP_INTERVAL_HOURS)
         )
     )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
@@ -242,6 +247,8 @@ def _setup_alexa_inbox(
 
 async def async_unload_entry(hass: HomeAssistant, entry: DishcartConfigEntry) -> bool:
     """Unload a config entry and release everything it set up."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     await entry.runtime_data.store.async_save_now()
     return True
 

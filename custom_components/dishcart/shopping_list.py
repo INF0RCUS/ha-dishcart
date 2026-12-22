@@ -208,6 +208,10 @@ class ShoppingList:
                 return item
         raise ItemNotFoundError
 
+    def count_open(self) -> int:
+        """Return how many items still have to be bought."""
+        return sum(1 for item in self.data.items if item.status is ItemStatus.OPEN)
+
     def find_by_name(self, name: str) -> ShoppingItem | None:
         """Return the item with this name (compared normalised), if any."""
         key = normalize_name(name)

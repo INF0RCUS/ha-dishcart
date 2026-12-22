@@ -31,14 +31,10 @@ rules:
     status: exempt
     comment: No triggers.
   entity-event-setup:
-    status: exempt
-    comment: No entities yet.
-  entity-unique-id:
-    status: exempt
-    comment: No entities yet.
-  has-entity-name:
-    status: exempt
-    comment: No entities yet.
+    status: done
+    comment: The sensor subscribes to the list in async_added_to_hass and unsubscribes with async_on_remove.
+  entity-unique-id: done
+  has-entity-name: done
   runtime-data: done
   test-before-configure:
     status: exempt
@@ -62,22 +58,22 @@ rules:
     comment: The setup asks nothing; the README says so.
   entity-unavailable:
     status: exempt
-    comment: No entities yet.
+    comment: The sensor reads the local list in memory, which is always available while the entry is loaded.
   integration-owner: done
   log-when-unavailable:
     status: done
     comment: bring_sync.py logs once at info level when the mirrored list cannot be reached and once when it is back.
   parallel-updates:
-    status: exempt
-    comment: No entity platforms.
+    status: done
+    comment: PARALLEL_UPDATES = 0 in sensor.py; the sensor only reads data in memory.
   reauthentication-flow:
     status: exempt
     comment: No own authentication; Bring! and Alexa authenticate in their own integrations.
   test-coverage: done
   # Gold
   devices:
-    status: exempt
-    comment: Dishcart does not represent a device.
+    status: done
+    comment: One service device "Dishcart" groups the entities.
   diagnostics:
     status: done
     comment: Counts and sync state only; no item names, notes or barcodes, chosen entity IDs redacted.
@@ -94,29 +90,27 @@ rules:
   docs-known-limitations: done
   docs-supported-devices:
     status: exempt
-    comment: No devices.
+    comment: No physical devices; Dishcart works with to-do lists in Home Assistant.
   docs-supported-functions: done
   docs-troubleshooting: done
   docs-use-cases: done
   dynamic-devices:
     status: exempt
-    comment: No devices.
+    comment: Only one service device, created with the config entry; no devices come and go.
   entity-category:
-    status: exempt
-    comment: No entities yet.
+    status: done
+    comment: The open items sensor is a primary entity and has no category on purpose.
   entity-device-class:
     status: exempt
-    comment: No entities yet.
+    comment: No device class fits a count of shopping list items.
   entity-disabled-by-default:
     status: exempt
-    comment: No entities yet.
-  entity-translations:
-    status: exempt
-    comment: No entities yet.
+    comment: The only entity is the main sensor; it changes only when the list changes.
+  entity-translations: done
   exception-translations: done
   icon-translations:
     status: done
-    comment: The action icon is in icons.json; there are no entities.
+    comment: The action and the sensor icons are in icons.json.
   reconfiguration-flow:
     status: exempt
     comment: Setup has no parameters; all settings are in the options flow.
@@ -125,7 +119,7 @@ rules:
     comment: Repair issue when the chosen Bring! or Alexa list does not exist; the user picks another list in the options.
   stale-devices:
     status: exempt
-    comment: No devices.
+    comment: The only device belongs to the config entry and is removed with it.
   # Platinum
   async-dependency:
     status: exempt

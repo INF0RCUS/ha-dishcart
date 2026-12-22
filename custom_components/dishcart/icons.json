@@ -1,4 +1,11 @@
 {
+  "entity": {
+    "sensor": {
+      "open_items": {
+        "default": "mdi:cart-variant"
+      }
+    }
+  },
   "services": {
     "add_dish_to_list": {
       "service": "mdi:cart-plus"

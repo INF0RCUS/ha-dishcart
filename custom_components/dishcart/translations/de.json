@@ -178,5 +178,12 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "open_items": {
+        "name": "Offene Artikel"
+      }
+    }
   }
 }

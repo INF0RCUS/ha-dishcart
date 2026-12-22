@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- Sensor "Open items" (`sensor.dishcart_open_items`, with German as system
+  language `sensor.dishcart_offene_artikel`): the number of items on the
+  Dishcart list that are not checked off yet, for example for a dashboard
+  tile. It updates as soon as the list changes. Dishcart now appears as a
+  service device that holds this sensor.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
@@ -159,7 +169,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.6...v1.0.7

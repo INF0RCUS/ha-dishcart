@@ -3,8 +3,9 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.1.0.** Shopping list, dishes, portions, photos, backup,
-> automations, customer cards and a sidebar page are done. What changed in
+> **Status: 1.2.0.** Shopping list, dishes, portions, photos, backup,
+> automations, customer cards, a sidebar page and an open items sensor are
+> done. What changed in
 > each version is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What it does
@@ -288,6 +289,45 @@ Numbers from 1 to 9999 are understood, also as compounds ("zweihundertfünfzig",
 ("Dreikornbrot", "Four Seasons pizza"). If nothing looks like a quantity, the
 whole entry stays the name.
 
+## Entities
+
+Dishcart adds one sensor, on the service device **Dishcart**
+(*Settings → Devices & services → Dishcart*).
+
+| Entity | State |
+|---|---|
+| `sensor.dishcart_open_items` (German system language: `sensor.dishcart_offene_artikel`) | Number of items on the Dishcart list that are not checked off yet. |
+
+The sensor counts the Dishcart list itself, not the Bring! copy, and changes
+the moment the list changes. It has no unit, so a tile simply shows the
+number. The entity ID is made once from the system language when Dishcart is
+set up; you can rename it like any other entity.
+
+Example: a tile on a dashboard.
+
+```yaml
+type: tile
+entity: sensor.dishcart_open_items
+```
+
+Example: a reminder when you arrive at a shop while something is still open.
+
+```yaml
+triggers:
+  - trigger: zone
+    entity_id: person.example
+    zone: zone.example_shop
+    event: enter
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.dishcart_open_items
+    above: 0
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ states('sensor.dishcart_open_items') }} items on the list."
+```
+
 ## Actions
 
 Dishcart offers one action for automations and scripts.
@@ -454,6 +494,9 @@ Tomaten“ oder „ein Liter Milch“ werden richtig gelesen).
   mit Barcode zeigen.
 - **Sicherung**: Gerichte, Kategorien und Karten exportieren und importieren.
 - **Automationen**: Aktion `dishcart.add_dish_to_list`.
+- **Sensor**: `sensor.dishcart_offene_artikel` (bei englischer Systemsprache
+  `sensor.dishcart_open_items`) zählt die offenen Artikel der Dishcart-Liste,
+  z. B. für eine Kachel auf dem Dashboard.
 
 Installation über HACS als benutzerdefiniertes Repository oder manuell,
 Einrichtung unter *Einstellungen → Geräte & Dienste → Dishcart*. Danach steht

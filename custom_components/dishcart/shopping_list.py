@@ -14,13 +14,20 @@ Rules:
 * There is at most one item per normalised name.
 * Adding an open item again merges the quantities (if the option is on),
   otherwise the item is reported as already on the list.
+* An added item in the singular goes to the open item in the plural and the
+  other way round: "1 Zwiebel" on top of "2 Zwiebeln" (``word_forms.py``).
+  Items from Bring! are compared by their exact name only, because an item of
+  the mirror must stay the same item on both sides.
 * Adding a checked item again reopens it with the new quantity and note.
 * Moving an item to another category teaches Dishcart that category for the
   name.
-* Adding several items with ``async_add_batch`` can be undone right after
-: every item that is still as the batch left it goes back to its
+* Adding several items with ``async_add_batch`` can be undone right after:
+  every item that is still as the batch left it goes back to its
   state before (new items are removed), and the suggestions are restored.
-  Items changed since are left alone. Undo records are kept in memory only.
+  Items changed since are left alone.
+* Deleting one item or all checked items can be undone as well: the items
+  come back as they were, unless an item with the same name was added since.
+* Undo records are kept in memory only.
 """
 
 from __future__ import annotations
@@ -28,7 +35,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 import logging
@@ -37,7 +44,12 @@ import uuid
 from homeassistant.core import CALLBACK_TYPE, callback
 from homeassistant.util import dt as dt_util
 
-from .categories import CategoryCatalogue, normalize_name, resolve_category
+from .categories import (
+    CategoryCatalogue,
+    name_sort_key,
+    normalize_name,
+    resolve_category,
+)
 from .exceptions import (
     CategoryNotFoundError,
     ItemNameExistsError,
@@ -54,6 +66,7 @@ from .models import (
 )
 from .quantities import UnitCatalog, merge_quantities, parse_quantity
 from .store import DishcartStore
+from .word_forms import WordForms
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -146,8 +159,19 @@ class AddBatch:
 
 
 @dataclass(frozen=True, slots=True)
+class ClearResult:
+    """Result of ``ShoppingList.async_clear_done``.
+
+    ``undo_id`` names the undo record, or is ``None`` when nothing was deleted.
+    """
+
+    removed: int
+    undo_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class UndoResult:
-    """What undoing a batch did: items put back, and items left alone."""
+    """What an undo did: items put back, and items left alone."""
 
     reverted: int
     skipped: int
@@ -155,15 +179,16 @@ class UndoResult:
 
 @dataclass(frozen=True, slots=True)
 class _UndoRecord:
-    """What is needed to undo one batch.
+    """What is needed to undo one step (a batch or a deletion).
 
     ``history`` and ``categories`` hold the suggestion entry and the learned
-    category per normalised name before the batch (``None``: there was none).
+    category per normalised name before a batch (``None``: there was none).
+    Deleting changes neither, so both are empty then.
     """
 
     changes: tuple[ItemChange, ...]
-    history: dict[str, ItemHistoryEntry | None]
-    categories: dict[str, str | None]
+    history: dict[str, ItemHistoryEntry | None] = field(default_factory=dict)
+    categories: dict[str, str | None] = field(default_factory=dict)
 
 
 type ListListener = Callable[[ListChange], None]
@@ -176,6 +201,7 @@ class ShoppingList:
         self,
         store: DishcartStore,
         catalogue: CategoryCatalogue,
+        word_forms: WordForms,
         options: Callable[[], ListOptions],
     ) -> None:
         """Create the list on top of loaded data.
@@ -185,6 +211,7 @@ class ShoppingList:
         """
         self._store = store
         self._catalogue = catalogue
+        self._word_forms = word_forms
         self._options = options
         self._listeners: list[ListListener] = []
         self._undo_records: OrderedDict[str, _UndoRecord] = OrderedDict()
@@ -212,6 +239,27 @@ class ShoppingList:
         """Return how many items still have to be bought."""
         return sum(1 for item in self.data.items if item.status is ItemStatus.OPEN)
 
+    def items_in_store_order(self) -> list[ShoppingItem]:
+        """Return the items as the card shows them.
+
+        Open items first, by store category (the way through the shop) and
+        then by name; after them the checked items, last checked first.
+        """
+        position = {
+            category.id: index
+            for index, category in enumerate(self.data.store_categories)
+        }
+        open_items = [i for i in self.data.items if i.status is ItemStatus.OPEN]
+        done_items = [i for i in self.data.items if i.status is ItemStatus.DONE]
+        open_items.sort(
+            key=lambda item: (
+                position.get(item.category_id, len(position)),
+                name_sort_key(item.name),
+            )
+        )
+        done_items.sort(key=lambda item: item.done_at or item.updated_at, reverse=True)
+        return open_items + done_items
+
     def find_by_name(self, name: str) -> ShoppingItem | None:
         """Return the item with this name (compared normalised), if any."""
         key = normalize_name(name)
@@ -219,6 +267,26 @@ class ShoppingList:
             if normalize_name(item.name) == key:
                 return item
         return None
+
+    def _find_same_item(self, name: str, origin: ChangeOrigin) -> ShoppingItem | None:
+        """Return the item that an added name belongs to, if any.
+
+        An open item with the same name comes first, then an open item that
+        only differs in singular and plural, then a checked item with the
+        same name.
+        """
+        same_name = self.find_by_name(name)
+        if same_name is not None and same_name.status is ItemStatus.OPEN:
+            return same_name
+        if origin is not ChangeOrigin.BRING and self._options().merge_quantities:
+            singular = self._word_forms.singular(name)
+            for item in self.data.items:
+                if (
+                    item.status is ItemStatus.OPEN
+                    and self._word_forms.singular(item.name) == singular
+                ):
+                    return item
+        return same_name
 
     def suggestions(self) -> list[ItemHistoryEntry]:
         """Return remembered items, most used and most recent first."""
@@ -301,7 +369,8 @@ class ShoppingList:
         """Add an item, or merge it into the item with the same name.
 
         Example: "Milk 1 l" is on the list; adding "milk" with "500 ml" makes
-        it "Milk 1.5 l" and returns ``AddOutcome.MERGED``.
+        it "Milk 1.5 l" and returns ``AddOutcome.MERGED``. The returned item
+        may have another name than the added one ("Onions" for "onion").
         """
         new_item = NewItem(
             name=name,
@@ -324,7 +393,7 @@ class ShoppingList:
         told once, so open cards update once and Bring! gets one round.
         All categories are checked first: an unknown one adds nothing.
         """
-        results, changes = self._add_items(new_items)
+        results, changes = self._add_items(new_items, origin)
         if changes:
             self.async_notify(ListChange(origin=origin, items=changes))
         return results
@@ -342,18 +411,19 @@ class ShoppingList:
         batch back, for example when the ingredients of the wrong dish were
         added.
         """
-        keys = list(dict.fromkeys(normalize_name(item.name) for item in new_items))
+        names = [item.name for item in new_items]
+        # Suggestions are remembered under the name of the item on the list.
+        targets = [self._find_same_item(name, origin) for name in names]
+        names += [target.name for target in targets if target is not None]
+        keys = list(dict.fromkeys(normalize_name(name) for name in names))
         history = {key: copy.deepcopy(self.data.item_history.get(key)) for key in keys}
         categories = {key: self.data.item_categories.get(key) for key in keys}
-        results, changes = self._add_items(new_items)
+        results, changes = self._add_items(new_items, origin)
         if not changes:
             return AddBatch(results=results, undo_id=None)
-        undo_id = uuid.uuid4().hex
-        self._undo_records[undo_id] = _UndoRecord(
-            changes=changes, history=history, categories=categories
+        undo_id = self._keep_undo(
+            _UndoRecord(changes=changes, history=history, categories=categories)
         )
-        while len(self._undo_records) > UNDO_MAX_RECORDS:
-            self._undo_records.popitem(last=False)
         self.async_notify(ListChange(origin=origin, items=changes))
         return AddBatch(results=results, undo_id=undo_id)
 
@@ -361,13 +431,13 @@ class ShoppingList:
     def async_undo(
         self, undo_id: str, *, origin: ChangeOrigin = ChangeOrigin.LOCAL
     ) -> UndoResult:
-        """Take back a batch added with ``async_add_batch``.
+        """Take back a batch (``async_add_batch``) or a deletion.
 
-        An item is only put back while it is exactly as the batch left it
+        An item is only put back while it is exactly as the step left it
         (name, quantity, note, category, status), so nothing changed since,
         on this or another phone or in Bring!, is lost. New items are
         removed, merged or reopened items get their former quantity, note,
-        category and status. A record can be used once.
+        category and status, deleted items return. A record can be used once.
 
         Example: "Milk 1 l" was on the list and the dish added 500 ml, so the
         list showed "Milk 1.5 l". Undo makes it "Milk 1 l" again.
@@ -378,7 +448,9 @@ class ShoppingList:
         now = dt_util.utcnow()
         changes: list[ItemChange] = []
         skipped = 0
-        for change in record.changes:
+        # Last change first: an item added twice in the batch (butter for the
+        # dough and for the filling) goes back step by step.
+        for change in reversed(record.changes):
             reverted = self._revert(change, now)
             if reverted is None:
                 skipped += 1
@@ -392,7 +464,7 @@ class ShoppingList:
         return UndoResult(reverted=len(changes), skipped=skipped)
 
     def _add_items(
-        self, new_items: Sequence[NewItem]
+        self, new_items: Sequence[NewItem], origin: ChangeOrigin
     ) -> tuple[list[AddResult], tuple[ItemChange, ...]]:
         """Add or merge items without telling listeners.
 
@@ -405,21 +477,21 @@ class ShoppingList:
         results: list[AddResult] = []
         changes: list[ItemChange] = []
         for new_item in new_items:
-            result, change = self._add_one(new_item, now)
+            result, change = self._add_one(new_item, now, origin)
             results.append(result)
             if change is not None:
                 changes.append(change)
         return results, tuple(changes)
 
     def _revert(self, change: ItemChange, now: datetime) -> ItemChange | None:
-        """Put one item back as it was before a batch.
+        """Put one item back as it was before a batch or a deletion.
 
-        Returns the change made, or ``None`` when the item was changed or
-        removed since and is left alone.
+        Returns the change made, or ``None`` when the item was changed,
+        removed or added again since and is left alone.
         """
         after = change.after
         if after is None:
-            return None
+            return self._bring_back(change.before, now)
         current = next((item for item in self.data.items if item.id == after.id), None)
         if current is None or _content(current) != _content(after):
             return None
@@ -438,6 +510,34 @@ class ShoppingList:
         current.updated_at = now
         return ItemChange(before=before_undo, after=copy.deepcopy(current))
 
+    def _bring_back(
+        self, deleted: ShoppingItem | None, now: datetime
+    ) -> ItemChange | None:
+        """Put a deleted item back on the list.
+
+        Returns ``None`` when an item with this name was added since: that
+        one is newer and there is at most one item per name.
+        """
+        if deleted is None or self.find_by_name(deleted.name) is not None:
+            return None
+        item = copy.deepcopy(deleted)
+        if all(cat.id != item.category_id for cat in self.data.store_categories):
+            # The category was removed in the meantime.
+            item.category_id = self._category_for(item.name)
+        item.updated_at = now
+        # Bring! removed its item too and gives the new one another UID.
+        item.bring_uid = None
+        self.data.items.append(item)
+        return ItemChange(before=None, after=copy.deepcopy(item))
+
+    def _keep_undo(self, record: _UndoRecord) -> str:
+        """Remember how to undo a step and return the ID for ``async_undo``."""
+        undo_id = uuid.uuid4().hex
+        self._undo_records[undo_id] = record
+        while len(self._undo_records) > UNDO_MAX_RECORDS:
+            self._undo_records.popitem(last=False)
+        return undo_id
+
     def _restore_suggestions(self, record: _UndoRecord) -> None:
         """Restore suggestions and learned categories as before a batch."""
         for key, entry in record.history.items():
@@ -452,7 +552,7 @@ class ShoppingList:
                 self.data.item_categories[key] = category_id
 
     def _add_one(
-        self, new_item: NewItem, now: datetime
+        self, new_item: NewItem, now: datetime, origin: ChangeOrigin
     ) -> tuple[AddResult, ItemChange | None]:
         """Add or merge one item without telling listeners.
 
@@ -464,7 +564,7 @@ class ShoppingList:
         quantity = new_item.quantity
         category_id = new_item.category_id
 
-        existing = self.find_by_name(name)
+        existing = self._find_same_item(name, origin)
         if existing is None:
             item = ShoppingItem(
                 id=uuid.uuid4().hex,
@@ -588,19 +688,27 @@ class ShoppingList:
     @callback
     def async_remove(
         self, item_id: str, *, origin: ChangeOrigin = ChangeOrigin.LOCAL
-    ) -> None:
-        """Delete an item."""
+    ) -> str | None:
+        """Delete an item.
+
+        Returns the ID to undo it with ``async_undo``. Only what was deleted
+        in Dishcart can be undone here: for other origins it is ``None``.
+        """
         item = self.get_item(item_id)
-        self.data.items.remove(item)
-        self.async_notify(
-            ListChange(origin=origin, items=(ItemChange(before=item, after=None),))
-        )
+        changes = self._remove_where(lambda other: other is item, origin=origin)
+        if origin is not ChangeOrigin.LOCAL:
+            return None
+        return self._keep_undo(_UndoRecord(changes=changes))
 
     @callback
-    def async_clear_done(self, *, origin: ChangeOrigin = ChangeOrigin.LOCAL) -> int:
-        """Delete all checked items. Returns how many were deleted."""
-        return self._remove_where(
-            lambda item: item.status is ItemStatus.DONE, origin=origin
+    def async_clear_done(self) -> ClearResult:
+        """Delete all checked items; ``async_undo`` can bring them back."""
+        changes = self._remove_where(
+            lambda item: item.status is ItemStatus.DONE, origin=ChangeOrigin.LOCAL
+        )
+        return ClearResult(
+            removed=len(changes),
+            undo_id=self._keep_undo(_UndoRecord(changes=changes)) if changes else None,
         )
 
     @callback
@@ -612,7 +720,7 @@ class ShoppingList:
         limit = (now or dt_util.utcnow()) - timedelta(
             days=self._options().keep_done_days
         )
-        return self._remove_where(
+        removed = self._remove_where(
             lambda item: (
                 item.status is ItemStatus.DONE
                 and item.done_at is not None
@@ -620,6 +728,7 @@ class ShoppingList:
             ),
             origin=ChangeOrigin.LOCAL,
         )
+        return len(removed)
 
     @callback
     def async_set_bring_uid(self, item_id: str, uid: str | None) -> None:
@@ -636,19 +745,19 @@ class ShoppingList:
 
     def _remove_where(
         self, condition: Callable[[ShoppingItem], bool], *, origin: ChangeOrigin
-    ) -> int:
-        """Delete all items matching ``condition`` in one change."""
-        removed = [item for item in self.data.items if condition(item)]
-        if not removed:
-            return 0
-        self.data.items[:] = [item for item in self.data.items if not condition(item)]
-        self.async_notify(
-            ListChange(
-                origin=origin,
-                items=tuple(ItemChange(before=item, after=None) for item in removed),
-            )
+    ) -> tuple[ItemChange, ...]:
+        """Delete all items matching ``condition`` in one change and return it."""
+        changes = tuple(
+            ItemChange(before=item, after=None)
+            for item in self.data.items
+            if condition(item)
         )
-        return len(removed)
+        if changes:
+            self.data.items[:] = [
+                item for item in self.data.items if not condition(item)
+            ]
+            self.async_notify(ListChange(origin=origin, items=changes))
+        return changes
 
     def _ensure_category(self, category_id: str) -> None:
         """Raise ``CategoryNotFoundError`` for an unknown category."""

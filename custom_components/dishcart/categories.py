@@ -36,6 +36,16 @@ def normalize_name(name: str) -> str:
     return " ".join(normalised.split()).casefold()
 
 
+def name_sort_key(name: str) -> str:
+    """Return a key that sorts names the way people expect.
+
+    Accents and umlauts count like their base letter, so "Äpfel" is next to
+    "Apfel" and not behind "Zucker".
+    """
+    decomposed = unicodedata.normalize("NFKD", normalize_name(name))
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
 class CategoryCatalogue:
     """Look up the default category of an item name in the shipped catalogue.
 

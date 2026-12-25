@@ -23,3 +23,5 @@ add_dish_to_list:
       default: false
       selector:
         boolean:
+
+get_list:

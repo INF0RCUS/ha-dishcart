@@ -51,6 +51,7 @@ from .images import ImageStore
 from .ingredients import (
     clean_image_url,
     clean_recipe_url,
+    clean_steps,
     is_small_amount,
     quantity_to_buy,
     read_ingredient,
@@ -85,6 +86,7 @@ class DishInput:
 
     ``portions`` is ``None`` when the editor did not send it (an older card):
     an update then keeps the stored portions and a new dish gets the default.
+    ``steps`` (the preparation) works the same way: ``None`` keeps them.
     ``image`` is only used when ``set_image`` is true, so that an older card
     that knows nothing about images does not remove them; ``None`` with
     ``set_image`` removes the image.
@@ -99,6 +101,7 @@ class DishInput:
     portions: int | None = None
     set_image: bool = False
     image: DishImage | None = None
+    steps: Sequence[str] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -472,6 +475,8 @@ class DishBook:
         if dish_input.portions is not None:
             dish.portions = dish_input.portions
         dish.image = image
+        if dish_input.steps is not None:
+            dish.steps = clean_steps(dish_input.steps)
 
     def _ingredients(
         self, dish: Dish, inputs: Sequence[IngredientInput]

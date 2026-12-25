@@ -96,7 +96,7 @@
       "message": "Den Vorschlag gibt es nicht mehr."
     },
     "undo_not_available": {
-      "message": "Die hinzugefügten Zutaten können nicht mehr zurückgenommen werden."
+      "message": "Das lässt sich nicht mehr rückgängig machen."
     }
   },
   "options": {
@@ -177,6 +177,10 @@
           "description": "Auch Zutaten hinzufügen, die als „nach Bedarf“ markiert sind, zum Beispiel eine von mehreren Soßen zur Auswahl."
         }
       }
+    },
+    "get_list": {
+      "name": "Einkaufsliste lesen",
+      "description": "Gibt die offenen Artikel der Dishcart-Liste zurück, sortiert wie in der Karte. Die Antwort enthält „count“ (Anzahl), „text“ (fertig zum Verschicken als Nachricht) und „open_items“ (Name, Menge, Notiz und Kategorie je Artikel)."
     }
   },
   "entity": {

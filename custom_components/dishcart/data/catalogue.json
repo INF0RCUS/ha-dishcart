@@ -44,7 +44,7 @@
       "ketchup", "mayonnaise", "mayo", "soy sauce", "sojasoße", "sojasauce", "stock", "broth", "brühe", "gemüsebrühe",
       "tomato paste", "tomatenmark", "passata", "passierte tomaten", "canned tomatoes", "dosentomaten",
       "coconut milk", "kokosmilch", "paprika powder", "paprikapulver", "curry", "cinnamon", "zimt",
-      "oregano", "thyme", "thymian", "nutmeg", "muskat", "spices", "gewürze", "jam", "marmelade", "konfitüre",
+      "oregano", "thyme", "thymian", "nutmeg", "muskat", "muskatnuss", "spices", "gewürze", "jam", "marmelade", "konfitüre",
       "peanut butter", "erdnussbutter", "nutella", "chickpeas", "kichererbsen", "lentils", "linsen",
       "beans", "bohnen", "kidney beans", "kidneybohnen", "corn", "mais"
     ],
@@ -68,7 +68,7 @@
       "wine", "wein", "rotwein", "weißwein", "sekt", "prosecco", "schorle", "apfelschorle", "energy drink", "eistee", "ice tea"
     ],
     "household": [
-      "toilet paper", "toilettenpapier", "klopapier", "kitchen roll", "paper towels", "küchenrolle",
+      "toilet paper", "toilet roll", "toilettenpapier", "klopapier", "kitchen roll", "paper towels", "küchenrolle",
       "dish soap", "washing-up liquid", "spülmittel", "dishwasher tabs", "spülmaschinentabs", "tabs",
       "detergent", "laundry detergent", "waschmittel", "fabric softener", "weichspüler",
       "bin bags", "trash bags", "müllbeutel", "müllsäcke", "aluminium foil", "alufolie", "cling film", "frischhaltefolie",

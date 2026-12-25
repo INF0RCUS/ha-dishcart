@@ -7,6 +7,76 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
+### Added
+
+- Shopping list: "Undo" after checking off an item, deleting it or clearing
+  "Recently bought". It appears at the bottom of the list for a few seconds
+  and brings the items back with quantity, note and category. Items that still
+  have to be bought come back in Bring! too.
+- Shopping mode: the cart button next to the title shows the list full screen
+  with large rows; a tap anywhere on a row checks the item off. Checked items
+  stay in place, so a wrong tap is undone by a second one. The screen stays
+  on, and the customer cards are one tap away. Without a connection in the
+  shop, items can still be checked off; Dishcart sends them as soon as Home
+  Assistant can be reached again.
+- Dish editor: "Paste as text" adds a whole list of ingredients at once, for
+  example copied from a recipe page. Dishcart reads one ingredient per line,
+  with amounts such as "1 ½ tsp", "2-3 onions" or "ca. 200 ml", takes over
+  "for 4 servings" for a new dish and marks "to taste" as "As needed". You
+  can check and change everything before saving.
+- Dishes: a preparation, typed or pasted as text with one line per step. The
+  dish shows the steps below the ingredients.
+- Cooking view: *Cook* opens a dish with preparation full screen, with large
+  text, the ingredients for the chosen portions and the steps to tap off.
+  Times in a step such as "20 minutes" become timers that ring while the view
+  is open. The screen stays on.
+- Several items at once: type "Milk, 6 eggs, 1.5 kg potatoes" or paste a list
+  with one item per line into the add field. A sheet shows how the text was
+  read; leave items out or add everything with one tap. Suggestions complete
+  the item being typed.
+- Tapping the empty add field shows items you buy often and that are not on
+  the list, so the usual things can be added without typing.
+- Dishes: the search also looks through the ingredients. "Rice, pepper"
+  finds every dish with both, and each tile says which ingredients matched.
+  Dishes with the word in their name come first.
+- Action `dishcart.get_list`: returns the open items sorted by store category,
+  as data and as a text ready to send. An automation can keep the current list
+  as a notification on a phone, where it can be read without a connection.
+
+### Changed
+
+- When the connection to Home Assistant breaks during an action, the card now
+  says so instead of "Something went wrong".
+- The back button or back gesture of the phone now closes what is open in
+  Dishcart first: a dialog, the editor, a dish, a customer card or the
+  settings. Before, it always left the page.
+- Dish editor and customer card editor: the back arrow and "Cancel" ask
+  before they throw away unsaved input. Without changes the editor closes at
+  once, as before.
+- Singular and plural are the same item: "1 onion" from a dish, from Alexa or
+  typed in is added to the "2 onions" on the list instead of making a second
+  item. Works for common foods and household items in German and English, also
+  at the end of compound words such as "Cherrytomaten". The dish shows
+  "already on the list" for them as well.
+- New items get the right store category in the singular too, for example "Ei"
+  or "Erdbeere".
+
+### Fixed
+
+- A very long number as quantity, for example a barcode in the description of
+  a Bring! item, no longer causes an error that could stop the sync. Dishcart
+  now keeps such a number as text.
+- Dishes: *Undo* after "Add to list" left an item on the list when the dish
+  has the same ingredient twice, for example butter for the dough and butter
+  for the filling. Now both amounts are taken back.
+- README: the example script for `dishcart.add_dish_to_list` stopped with
+  "object is not iterable". Read the answer with `result['items']`;
+  `result.items` means something else in templates.
+- The card option "Keep screen on" stopped working after switching to another
+  app and back.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added
@@ -169,7 +239,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.7...v1.0.8

@@ -31,6 +31,9 @@ from .spoken_numbers import is_number_word, parse_spoken_number
 
 # Amounts are kept to three decimal places (1 g in kg, 1 ml in l).
 _AMOUNT_STEP = Decimal("0.001")
+# Far more than anyone buys, and small enough to calculate exactly. A longer
+# number is something else, for example a barcode in the description of an item.
+_MAX_AMOUNT = Decimal(1_000_000_000)
 
 # Dimensions whose units can be converted into each other.
 _CONVERTIBLE = frozenset({UnitDimension.MASS, UnitDimension.VOLUME})
@@ -77,6 +80,18 @@ def clean_amount(amount: Decimal) -> Decimal:
     """
     rounded = amount.quantize(_AMOUNT_STEP, rounding=ROUND_HALF_UP)
     return Decimal(format(rounded.normalize(), "f"))
+
+
+def _is_usable_amount(amount: Decimal) -> bool:
+    """Return whether Dishcart can calculate with this number as an amount.
+
+    It must be above zero, also after rounding to three decimals, and not
+    absurdly large.
+
+    Example: ``Decimal("1.5")`` -> ``True``; ``Decimal(0)``,
+    ``Decimal("0.0001")`` and ``Decimal("9999999999")`` -> ``False``.
+    """
+    return 0 < amount <= _MAX_AMOUNT and clean_amount(amount) > 0
 
 
 class UnitCatalog:
@@ -149,7 +164,7 @@ def _parse_part(text: str, units: UnitCatalog) -> QuantityPart | None:
     if match is None:
         return _parse_part_without_digits(text, units)
     amount = _parse_number(match)
-    if amount is None or amount <= 0:
+    if amount is None or not _is_usable_amount(amount):
         return FreeText(text)
     rest = match["rest"]
     if not rest or _normalize_unit_text(rest) in _TIMES_WORDS:

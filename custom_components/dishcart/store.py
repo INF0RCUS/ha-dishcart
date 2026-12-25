@@ -65,6 +65,8 @@ def migrate(old_major: int, old_minor: int, data: StoredData) -> StoredData:
         data = _migrate_1_5_to_1_6(data)
     if old_major == 1 and old_minor < 7:
         data = _migrate_1_6_to_1_7(data)
+    if old_major == 1 and old_minor < 8:
+        data = _migrate_1_7_to_1_8(data)
     _LOGGER.debug(
         "Storage migrated from %s.%s to %s.%s",
         old_major,
@@ -163,6 +165,19 @@ def _migrate_1_6_to_1_7(data: StoredData) -> StoredData:
     for dish in data.get("dishes", []):
         for ingredient in dish.get("ingredients", []):
             ingredient.setdefault("optional", False)
+    return data
+
+
+def _migrate_1_7_to_1_8(data: StoredData) -> StoredData:
+    """Give every dish an empty list of preparation steps.
+
+    Format 1.8 adds ``steps`` to dishes. Stored dishes have none; notes and
+    recipe links stay as they are. Steps that a newer Dishcart wrote before
+    going back to an older one are kept.
+    """
+    data = copy.deepcopy(data)
+    for dish in data.get("dishes", []):
+        dish.setdefault("steps", [])
     return data
 
 

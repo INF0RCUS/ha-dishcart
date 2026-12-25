@@ -133,9 +133,9 @@ class SuggestionNotFoundError(DishcartError):
 
 
 class UndoNotAvailableError(DishcartError):
-    """The added items can no longer be taken back.
+    """The step can no longer be undone.
 
-    Undo records are kept in memory for the last few batches only; they are
+    Undo records are kept in memory for the last few steps only; they are
     gone after a restart and after being used once.
     """
 

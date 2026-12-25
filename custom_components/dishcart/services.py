@@ -12,6 +12,9 @@ list, like "Add to list" in the dish view:
   this is true.
 
 With ``response_variable`` the action returns what happened per item.
+
+``dishcart.get_list`` returns the open items, as data and as a text that can
+be sent as a message. It changes nothing.
 """
 
 from __future__ import annotations
@@ -27,15 +30,20 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util.json import JsonValueType
 import probatio as vol
 
 from .const import DOMAIN, MAX_NAME_LENGTH, MAX_PORTIONS, MIN_PORTIONS
+from .defaults import pick_language
 from .exceptions import DishcartError, NotLoadedError
+from .list_text import open_items_by_category, write_list
+from .quantities import format_quantity
 
 if TYPE_CHECKING:
     from . import DishcartRuntimeData
 
 SERVICE_ADD_DISH_TO_LIST: Final = "add_dish_to_list"
+SERVICE_GET_LIST: Final = "get_list"
 ATTR_DISH: Final = "dish"
 ATTR_PORTIONS: Final = "portions"
 ATTR_INCLUDE_SMALL_AMOUNTS: Final = "include_small_amounts"
@@ -53,6 +61,8 @@ ADD_DISH_TO_LIST_SCHEMA: Final = vol.Schema(
         vol.Optional(ATTR_INCLUDE_OPTIONAL, default=False): cv.boolean,
     }
 )
+
+GET_LIST_SCHEMA: Final = vol.Schema({})
 
 
 def _runtime(hass: HomeAssistant) -> DishcartRuntimeData:
@@ -87,6 +97,25 @@ def async_setup_services(hass: HomeAssistant) -> None:
         supports_response=SupportsResponse.OPTIONAL,
     )
 
+    @callback
+    def async_get_list(_call: ServiceCall) -> ServiceResponse:
+        """Return the open items of the shopping list."""
+        try:
+            runtime = _runtime(hass)
+        except NotLoadedError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key=err.code
+            ) from err
+        return _get_list(runtime, pick_language(hass.config.language))
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_LIST,
+        async_get_list,
+        schema=GET_LIST_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
 
 def _add_dish_to_list(
     runtime: DishcartRuntimeData, data: dict[str, Any]
@@ -109,4 +138,32 @@ def _add_dish_to_list(
             {"name": entry.result.item.name, "outcome": entry.result.outcome.value}
             for entry in added.ingredients
         ],
+    }
+
+
+def _get_list(runtime: DishcartRuntimeData, language: str) -> ServiceResponse:
+    """Return the open items in the order of the shop.
+
+    The list is called ``open_items`` and not ``items``, because templates
+    read ``answer.items`` as the method of the same name.
+    """
+    shopping_list = runtime.shopping_list
+    units = shopping_list.units
+    blocks = open_items_by_category(
+        shopping_list.items_in_store_order(), shopping_list.data.store_categories
+    )
+    open_items: list[JsonValueType] = [
+        {
+            "name": item.name,
+            "quantity": format_quantity(item.quantity, units, language) or None,
+            "note": item.note,
+            "category": block.category.name,
+        }
+        for block in blocks
+        for item in block.items
+    ]
+    return {
+        "count": len(open_items),
+        "text": write_list(blocks, units, language),
+        "open_items": open_items,
     }

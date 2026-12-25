@@ -47,13 +47,20 @@ from .const import (
     MAX_NAME_LENGTH,
     MAX_NOTE_LENGTH,
     MAX_PORTIONS,
+    MAX_STEP_LENGTH,
+    MAX_STEPS,
     MAX_TAGS_PER_DISH,
     MIN_PORTIONS,
 )
 from .dishes import DishBook
 from .exceptions import BackupTooNewError, InvalidBackupError, InvalidCardNumberError
 from .images import ImageStore, is_image_id
-from .ingredients import clean_image_url, clean_recipe_url, is_readable_amount
+from .ingredients import (
+    clean_image_url,
+    clean_recipe_url,
+    clean_steps,
+    is_readable_amount,
+)
 from .list_settings import ListSettings
 from .models import (
     Category,
@@ -293,7 +300,7 @@ def _check_name(name: object) -> None:
 
 
 def _check_dish(dish: Dish) -> None:
-    """Check one dish; links and images are cleaned in place."""
+    """Check one dish; steps, links and images are cleaned in place."""
     _require(
         isinstance(dish.portions, int)
         and not isinstance(dish.portions, bool)
@@ -303,7 +310,13 @@ def _check_dish(dish: Dish) -> None:
         and all(isinstance(tag_id, str) for tag_id in dish.tag_ids)
         and isinstance(dish.hidden, bool)
         and (dish.note is None or len(dish.note) <= MAX_DISH_NOTE_LENGTH)
+        and len(dish.steps) <= MAX_STEPS
+        and all(
+            isinstance(step, str) and len(step) <= MAX_STEP_LENGTH
+            for step in dish.steps
+        )
     )
+    dish.steps = clean_steps(dish.steps)
     ingredient_ids: set[str] = set()
     for ingredient in dish.ingredients:
         _check_name(ingredient.name)

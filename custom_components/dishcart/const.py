@@ -15,7 +15,7 @@ NAME: Final = "Dishcart"
 # fixture test.
 STORAGE_KEY: Final = DOMAIN
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 7
+STORAGE_MINOR_VERSION: Final = 8
 
 # ID of the unit for a plain count. A number without a unit ("2", "2x") is
 # read as this unit, as long as it exists in the unit list.
@@ -44,8 +44,14 @@ MAX_QUANTITY_LENGTH: Final = 100
 MAX_EMOJI_LENGTH: Final = 16
 # Longer than any EAN/UPC; the exact check is ``normalize_barcode``.
 MAX_BARCODE_LENGTH: Final = 20
+# Items typed or pasted into the add field at once.
+MAX_ITEMS_PER_ADD: Final = 50
 MAX_DISH_NOTE_LENGTH: Final = 2000
 MAX_INGREDIENTS: Final = 100
+# A pasted list of ingredients; room for ``MAX_INGREDIENTS`` long lines.
+MAX_RECIPE_TEXT_LENGTH: Final = 10_000
+MAX_STEPS: Final = 50
+MAX_STEP_LENGTH: Final = 2000
 MAX_TAGS_PER_DISH: Final = 50
 # Long enough for the image link limit in ``ingredients.py``.
 MAX_IMAGE_REF_LENGTH: Final = 2000
@@ -55,6 +61,7 @@ DEFAULTS_DIR_NAME: Final = "data"
 DEFAULT_CATEGORIES_FILE: Final = "categories.json"
 DEFAULT_UNITS_FILE: Final = "units.json"
 CATALOGUE_FILE: Final = "catalogue.json"
+WORD_FORMS_FILE: Final = "word_forms.json"
 DEFAULT_DISH_LABELS_FILE: Final = "dish_labels.json"
 
 # The store category that catches every item Dishcart cannot place. It always

@@ -135,7 +135,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DishcartConfigEntry) -> 
         ) from err
 
     shopping_list = ShoppingList(
-        store, defaults.catalogue, options=lambda: list_options(entry)
+        store,
+        defaults.catalogue,
+        defaults.word_forms,
+        options=lambda: list_options(entry),
     )
     default_portions = int(entry.options.get(CONF_DEFAULT_PORTIONS, DEFAULT_PORTIONS))
     images = ImageStore(hass)

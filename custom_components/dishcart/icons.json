@@ -9,6 +9,9 @@
   "services": {
     "add_dish_to_list": {
       "service": "mdi:cart-plus"
+    },
+    "get_list": {
+      "service": "mdi:clipboard-text-outline"
     }
   }
 }

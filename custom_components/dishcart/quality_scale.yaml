@@ -7,7 +7,7 @@ rules:
   # Bronze
   action-setup:
     status: done
-    comment: dishcart.add_dish_to_list is registered in async_setup and answers "not loaded" while no entry is loaded.
+    comment: Both actions are registered in async_setup and answer "not loaded" while no entry is loaded.
   appropriate-polling:
     status: exempt
     comment: No polling. Dishcart reacts to state events of the mirrored to-do entities.

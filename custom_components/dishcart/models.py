@@ -479,7 +479,8 @@ class Dish:
     ``category_id`` refers to ``DishcartData.dish_categories`` and
     ``tag_ids`` to ``DishcartData.tags``. Hidden dishes are only shown with
     the "show hidden" filter. The ingredient amounts are for ``portions``
-    portions (the base portions); the dish view scales them.
+    portions (the base portions); the dish view scales them. ``steps`` is the
+    preparation, one text without line breaks per step.
     """
 
     id: str
@@ -494,6 +495,7 @@ class Dish:
     hidden: bool = False
     portions: int = DEFAULT_PORTIONS
     image: DishImage | None = None
+    steps: list[str] = field(default_factory=list)
     extra: dict[str, Any] = field(default_factory=dict)
 
     _KNOWN: ClassVar[frozenset[str]] = frozenset(
@@ -510,6 +512,7 @@ class Dish:
             "hidden",
             "portions",
             "image",
+            "steps",
         }
     )
 
@@ -529,6 +532,7 @@ class Dish:
             "hidden": self.hidden,
             "portions": self.portions,
             "image": self.image.to_dict() if self.image else None,
+            "steps": list(self.steps),
         }
 
     @classmethod
@@ -551,6 +555,7 @@ class Dish:
             hidden=known.get("hidden", False),
             portions=known.get("portions", DEFAULT_PORTIONS),
             image=DishImage.from_dict(image) if (image := known.get("image")) else None,
+            steps=list(known.get("steps", [])),
             extra=extra,
         )
 

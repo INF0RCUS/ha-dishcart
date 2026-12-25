@@ -58,6 +58,7 @@ async def async_get_config_entry_diagnostics(
             "dishes": len(data.dishes),
             "hidden_dishes": sum(1 for dish in data.dishes if dish.hidden),
             "ingredients": sum(len(dish.ingredients) for dish in data.dishes),
+            "dishes_with_steps": sum(1 for dish in data.dishes if dish.steps),
             "dish_categories": len(data.dish_categories),
             "tags": len(data.tags),
             "purchase_amounts": len(data.purchase_amounts),

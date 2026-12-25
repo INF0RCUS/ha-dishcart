@@ -3,17 +3,18 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.2.0.** Shopping list, dishes, portions, photos, backup,
-> automations, customer cards, a sidebar page and an open items sensor are
-> done. What changed in
-> each version is in [`CHANGELOG.md`](CHANGELOG.md).
+> **Status: 1.3.0.** Shopping list with a shopping mode, dishes with
+> portions, photos and a cooking view, customer cards, backup, automations, a
+> sidebar page and an open items sensor are done. What changed in each version
+> is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What it does
 
 - Keeps your shopping list inside Home Assistant, sorted by store categories
   in the order you walk through the shop.
 - Merges amounts when the same item is added twice (1 l + 500 ml milk becomes
-  1.5 l) and remembers quantities and notes you used before.
+  1.5 l) and remembers quantities and notes you used before. "1 onion" is
+  added to the "2 onions" on the list, in German and English.
 - Mirrors the list to [Bring!](#bring-mirror) in both directions, including
   checking items off, so it also works in the Bring! app (for example on a
   phone without mobile data).
@@ -73,7 +74,7 @@ reloads Dishcart.
 
 | Option | Default | What it does |
 |---|---|---|
-| Merge quantities | on | Adding an item that is already open adds up the quantities. Off: the item is only reported as already on the list. |
+| Merge quantities | on | Adding an item that is already open adds up the quantities, also when one name is the plural of the other ("onion", "onions"). Off: the item is only reported as already on the list. |
 | Keep recently bought items | 30 days | Checked items are removed after this many days. |
 | Bring! list (mirror) | none | A to-do list that mirrors Dishcart in both directions. It must be able to add, change and remove items. |
 | Bring! sync | on | Off pauses the mirror; changes are kept and sent later. |
@@ -109,13 +110,34 @@ dish_view: tiles          # tiles | list: how dishes are shown
 show_cards: true          # show the "Cards" tab
 ```
 
+The back button or back gesture of the phone closes what is open first, for
+example a dialog, then the editor, then the dish. Only from one of the tabs it
+leaves the page.
+
 Using the list:
 
 - Type an item and press Enter. A sheet opens with quantity buttons from
   earlier purchases, a note (e.g. "lactose-free") and the category. "Milk 1 l",
   "2 cucumbers" or "500 g flour" fill in the quantity right away. A word after
   a leading number only counts as unit if it is in the unit list.
+- Several items at once: "Milk, 6 eggs, 1.5 kg potatoes", or paste a list with
+  one item per line. One sheet shows how the text was read, so you can leave
+  items out or add the text as one item after all ("Onions, red"). At most 50
+  items at once.
+- Tap the empty field to see what you buy often and what is not on the list
+  yet. Tap one to add it without typing.
 - Tap the box to check an item off, tap the name to change it.
+- Tapped the wrong thing? After checking off, deleting an item or clearing
+  "Recently bought", *Undo* appears at the bottom for a few seconds and
+  brings everything back, with quantity, note and category. Open items come
+  back in Bring! too; items already bought only in Dishcart.
+- In the shop, tap the cart next to the title: **shopping mode** shows the
+  list full screen with large rows and keeps the screen on. Tap anywhere on a
+  row to check it off, tap again to undo. Checked items stay in place until
+  you close the mode. If the connection breaks, go on checking off: Dishcart
+  sends it as soon as Home Assistant can be reached again, as long as the page
+  stays open. Browsers keep the screen on only if you open Home Assistant over
+  HTTPS.
 - The gear icon opens the settings. Admins rename, reorder, add or remove
   store categories, add or remove units, mark units as "small amount" and
   manage dish categories and tags, and make or import a
@@ -128,16 +150,27 @@ Using the list:
 
 The **Dishes** tab shows all dishes as tiles or as a list, with a search
 field, a category filter and tag filters (a dish must have every selected
-tag). Hidden dishes appear only with "Show hidden". The dice button next to
+tag). The search looks at dish names and ingredients: "rice, pepper" finds
+every dish that has both, for example to use up what is left in the fridge.
+Hidden dishes appear only with "Show hidden". The dice button next to
 the search opens a random dish from the ones shown, so filter first to pick,
 for example, a random quick vegetarian dish.
 
 - **New dish**: name, photo, portions (the amounts are for this many),
   category, tags, ingredients (quantity as text, e.g. "500 g" or "1 can",
   optional store category; an amount typed into the name, such as
-  "1 Prise Salz", is moved to the quantity on saving), recipe link (http/https only) and a note. Every
+  "1 Prise Salz", is moved to the quantity on saving), preparation, recipe link (http/https only) and a note. Every
   user can create, change, duplicate, hide and delete dishes; deleting asks
   first and cannot be undone.
+- **Paste as text**: copy the ingredients of a recipe from a website or a
+  message and paste them into the dish editor, one per line. Dishcart splits
+  them into name and amount, takes over "for 4 servings" for a new dish and
+  marks "to taste" or "optional" as *as needed*. "2-3 onions" becomes 3.
+  Measures that are no unit in Dishcart ("2 cloves garlic") stay as text and
+  do not scale; add them as a unit in the settings if you want that. You see
+  all ingredients as rows and can change them before saving. Headings and
+  lines that were left out are shown; after "Preparation" or "Instructions"
+  nothing is read any more. The text stays on your Home Assistant.
 - **Photo**: take or choose a photo (the card shrinks it to at most 1200 px
   and uploads it to `/config/dishcart/images/`) or paste an image link
   (http/https). Without a photo, the tile shows the category's emoji. A photo
@@ -158,6 +191,12 @@ for example, a random quick vegetarian dish.
   selected ingredients on the shopping list in one step, merged with what is
   already there, and Bring! gets them in one round. Tapped by mistake?
   *Undo* (shown for 10 seconds) takes them back off the list.
+- **Preparation and cooking view**: type or paste the steps into the dish
+  editor, one line per step (at most 50); numbers in front are removed. *Cook*
+  in an open dish shows it full screen with large text, the ingredients for the
+  chosen portions and the steps. Tap an ingredient or a step when it is done.
+  Times in a step, such as "20 minutes", become timers with sound and
+  vibration. Amounts inside the text of a step are not scaled.
 - Default dish categories and tags are added once on the first start of
   0.2.0 and can be changed in the settings.
 
@@ -330,7 +369,7 @@ actions:
 
 ## Actions
 
-Dishcart offers one action for automations and scripts.
+Dishcart offers two actions for automations and scripts.
 
 ### `dishcart.add_dish_to_list`
 
@@ -376,13 +415,64 @@ sequence:
   - action: persistent_notification.create
     data:
       message: >-
-        {{ result.items | map(attribute='name') | join(', ') }}
+        {{ result['items'] | map(attribute='name') | join(', ') }}
         for {{ result.dish }} are on the list.
 fields:
   dish:
     selector:
       text:
 ```
+
+### `dishcart.get_list`
+
+Returns the open items in the order of the card: by store category, then by
+name. It has no fields and changes nothing. Use `response_variable` to read
+the answer:
+
+| Key | Content |
+|---|---|
+| `count` | Number of open items |
+| `text` | The whole list as text, ready to send as a message. Empty when there is nothing to buy. |
+| `open_items` | One entry per item with `name`, `quantity` (as text, "1.5 l"), `note` and `category`. `quantity` and `note` are `null` when the item has none. |
+
+The text looks like this:
+
+```text
+🥖 Bread & bakery
+• Rolls (6 pc)
+
+🧀 Dairy & cheese
+• Milk (1.5 l, lactose-free)
+• Yoghurt
+```
+
+Example: keep the current list as a notification on a phone, so it can be read
+in a shop without a connection. The message is sent when the number of open
+items has changed and then stays the same for two minutes. Because of the `tag`,
+each message replaces the previous one. A changed amount alone does not send
+a new message.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.dishcart_open_items
+    for: "00:02:00"
+actions:
+  - action: dishcart.get_list
+    response_variable: shopping
+  - action: notify.mobile_app_example_phone
+    data:
+      title: "Shopping list ({{ shopping.count }})"
+      message: "{{ shopping.text or 'Nothing to buy.' }}"
+      data:
+        tag: dishcart-list
+        alert_once: true                # Android: no sound for updates
+        push:
+          interruption-level: passive   # iPhone: no sound
+```
+
+The phone needs a connection when the message is sent, but not to read it.
+Phones may cut off the text of a very long list.
 
 ## Privacy
 
@@ -423,6 +513,10 @@ Licences of the code bundled into the card are listed in
   and uses its own categories.
 - Items are matched with Bring! by name. Two items with the same name in one
   list are one item for Dishcart.
+- Singular and plural are matched for common foods and household items
+  (English and German), at the end of a name: "red onion" and "red onions", not
+  "onion, red" and "onions, red". An item that comes from Bring! is compared by
+  its exact name.
 - Quantities from Alexa are read only at the start or end of an entry and only
   with units from the unit list (see [Alexa inbox](#alexa-inbox)).
 - Barcodes are read from a photo; live scanning with the camera picture is not
@@ -433,6 +527,9 @@ Licences of the code bundled into the card are listed in
   the Companion apps do not allow it); turn it up by hand if the scanner does
   not read the screen. Most scanners read phone screens, but not every till
   does.
+- Timers of the cooking view ring only while the view is open and the phone is
+  not locked. Sound follows the phone's volume and silent mode; iPhones do not
+  vibrate in the browser. Keeping the screen on needs HTTPS.
 - A leading number is always read as quantity: "4 cheese pizza" becomes
   "cheese pizza", 4. Type such names with the number later, or correct the
   quantity in the sheet.
@@ -490,6 +587,15 @@ Tomaten“ oder „ein Liter Milch“ werden richtig gelesen).
   setzen. Kleine Mengen (EL, TL, Prise) sind nicht vorausgewählt und kommen
   mit der gemerkten Kaufmenge auf die Liste. Verklickt? *Rückgängig* nimmt
   alles wieder herunter.
+- **Einkaufsmodus**: der Einkaufswagen neben dem Titel zeigt die Liste im
+  Vollbild mit großen Zeilen zum Abhaken, auch bei schlechtem Empfang.
+  alles wieder herunter. Neue Gerichte gehen schnell mit *Als Text einfügen*:
+  Zutatenliste aus einem Rezept kopieren, einfügen, prüfen, speichern.
+- **Kochen**: Zubereitung zum Gericht eintragen, dann zeigt *Kochen* Zutaten
+  und Schritte groß im Vollbild. Zeiten im Text („20 Minuten“) werden zu
+  Timern.
+- **Mehrere Artikel**: „Milch, 6 Eier, 1,5 kg Kartoffeln“ auf einmal
+  eintippen oder eine Liste einfügen, prüfen, hinzufügen.
 - **Kundenkarten**: per Foto oder Nummer anlegen und an der Kasse im Vollbild
   mit Barcode zeigen.
 - **Sicherung**: Gerichte, Kategorien und Karten exportieren und importieren.

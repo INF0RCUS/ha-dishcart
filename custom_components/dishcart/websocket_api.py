@@ -35,10 +35,14 @@ from .const import (
     MAX_EMOJI_LENGTH,
     MAX_IMAGE_REF_LENGTH,
     MAX_INGREDIENTS,
+    MAX_ITEMS_PER_ADD,
     MAX_NAME_LENGTH,
     MAX_NOTE_LENGTH,
     MAX_PORTIONS,
     MAX_QUANTITY_LENGTH,
+    MAX_RECIPE_TEXT_LENGTH,
+    MAX_STEP_LENGTH,
+    MAX_STEPS,
     MAX_TAGS_PER_DISH,
     MIN_PORTIONS,
 )
@@ -52,7 +56,9 @@ from .models import (
     DishImageKind,
     Quantity,
 )
-from .shopping_list import ListChange
+from .quantities import parse_quantity
+from .recipe_text import read_recipe_text
+from .shopping_list import ListChange, NewItem
 
 if TYPE_CHECKING:
     from . import DishcartRuntimeData
@@ -139,6 +145,10 @@ _DISH_FIELDS: dict[str | vol.Marker, Any] = {
     vol.Optional("portions"): _PORTIONS,
     # Left out: the image stays; null: the image is removed.
     vol.Optional("image"): _IMAGE,
+    # The preparation, one text per step. Left out: the steps stay.
+    vol.Optional("steps"): vol.All(
+        [vol.All(str, vol.Length(max=MAX_STEP_LENGTH))], vol.Length(max=MAX_STEPS)
+    ),
 }
 
 
@@ -148,10 +158,12 @@ def async_register(hass: HomeAssistant) -> None:
     for command in (
         ws_subscribe_list,
         ws_item_add,
+        ws_item_add_many,
         ws_item_update,
         ws_item_set_done,
         ws_item_remove,
         ws_item_clear_done,
+        ws_list_undo,
         ws_item_suggestions,
         ws_item_forget_suggestion,
         ws_barcode_get,
@@ -172,6 +184,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_dish_add_to_list,
         ws_dish_undo_add_to_list,
         ws_dish_scale,
+        ws_dish_read_text,
         ws_backup_export,
         ws_backup_preview,
         ws_backup_import,
@@ -314,6 +327,54 @@ def ws_item_add(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "dishcart/item/add_many",
+        vol.Required("items"): vol.All(
+            [
+                {
+                    vol.Required("name"): _NAME,
+                    vol.Optional("quantity"): _OPTIONAL_TEXT_QUANTITY,
+                }
+            ],
+            vol.Length(min=1, max=MAX_ITEMS_PER_ADD),
+        ),
+    }
+)
+@_with_runtime
+def ws_item_add_many(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    runtime: DishcartRuntimeData,
+) -> None:
+    """Add several items at once; answers with one outcome per item, in order.
+
+    One invalid item refuses the whole command, so the list never gets only
+    a part of what was typed. All items are one change: open cards update
+    once and Bring! gets one round.
+    """
+    shopping_list = runtime.shopping_list
+    results = shopping_list.async_add_many(
+        [
+            NewItem(
+                name=item["name"],
+                quantity=parse_quantity(item.get("quantity"), shopping_list.units),
+            )
+            for item in msg["items"]
+        ]
+    )
+    connection.send_result(
+        msg["id"],
+        {
+            "results": [
+                {"outcome": result.outcome.value, "item": result.item.to_dict()}
+                for result in results
+            ]
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "dishcart/item/update",
         vol.Required("item_id"): str,
         vol.Optional("name"): _NAME,
@@ -372,9 +433,9 @@ def ws_item_remove(
     msg: dict[str, Any],
     runtime: DishcartRuntimeData,
 ) -> None:
-    """Delete an item."""
-    runtime.shopping_list.async_remove(msg["item_id"])
-    connection.send_result(msg["id"])
+    """Delete an item; ``undo_id`` brings it back with ``dishcart/list/undo``."""
+    undo_id = runtime.shopping_list.async_remove(msg["item_id"])
+    connection.send_result(msg["id"], {"undo_id": undo_id})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "dishcart/item/clear_done"})
@@ -385,9 +446,35 @@ def ws_item_clear_done(
     msg: dict[str, Any],
     runtime: DishcartRuntimeData,
 ) -> None:
-    """Delete all checked items."""
-    removed = runtime.shopping_list.async_clear_done()
-    connection.send_result(msg["id"], {"removed": removed})
+    """Delete all checked items; ``undo_id`` brings them back.
+
+    ``undo_id`` is ``None`` when there was nothing to delete.
+    """
+    result = runtime.shopping_list.async_clear_done()
+    connection.send_result(
+        msg["id"], {"removed": result.removed, "undo_id": result.undo_id}
+    )
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "dishcart/list/undo", vol.Required("undo_id"): str}
+)
+@_with_runtime
+def ws_list_undo(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    runtime: DishcartRuntimeData,
+) -> None:
+    """Bring deleted items back.
+
+    Items whose name was added again since are left alone and counted as
+    ``skipped``.
+    """
+    result = runtime.shopping_list.async_undo(msg["undo_id"])
+    connection.send_result(
+        msg["id"], {"reverted": result.reverted, "skipped": result.skipped}
+    )
 
 
 @websocket_api.websocket_command({vol.Required("type"): "dishcart/item/suggestions"})
@@ -662,6 +749,7 @@ def _dish_input(msg: dict[str, Any]) -> DishInput:
         portions=msg.get("portions"),
         set_image="image" in msg,
         image=_dish_image(msg.get("image")),
+        steps=msg.get("steps"),
     )
 
 
@@ -870,6 +958,44 @@ def ws_dish_scale(
                 }
                 for ingredient in scaled
             ]
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "dishcart/dishes/read_text",
+        vol.Required("text"): vol.All(str, vol.Length(max=MAX_RECIPE_TEXT_LENGTH)),
+    }
+)
+@_with_runtime
+def ws_dish_read_text(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    runtime: DishcartRuntimeData,
+) -> None:
+    """Read a pasted list of ingredients for the dish editor.
+
+    Nothing is saved: the editor shows the result as rows, and the user
+    saves the dish.
+    """
+    recipe = read_recipe_text(msg["text"], runtime.dish_book.units)
+    connection.send_result(
+        msg["id"],
+        {
+            "ingredients": [
+                {
+                    "name": ingredient.name,
+                    "quantity": ingredient.quantity.to_dict()
+                    if ingredient.quantity
+                    else None,
+                    "optional": ingredient.optional,
+                }
+                for ingredient in recipe.ingredients
+            ],
+            "portions": recipe.portions,
+            "skipped": list(recipe.skipped),
         },
     )
 

@@ -1,4 +1,4 @@
-"""Ingredients of dishes: small amounts, what to buy, recipe and image links.
+"""Content of dishes: small amounts, what to buy, links, preparation steps.
 
 Pure logic: no Home Assistant objects, no I/O.
 
@@ -16,7 +16,7 @@ Rules:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from urllib.parse import urlsplit
 
 from .categories import normalize_name
@@ -200,6 +200,18 @@ def is_readable_amount(quantity: Quantity | None) -> bool:
         and bool(quantity.parts)
         and all(isinstance(part, Measure) for part in quantity.parts)
     )
+
+
+def clean_steps(steps: Iterable[str]) -> list[str]:
+    """Return preparation steps to store: one line each, without empty ones.
+
+    Line breaks and repeated spaces inside a step become one space.
+
+    Example: ``[" Boil   water. ", "", "Add noodles."]`` ->
+    ``["Boil water.", "Add noodles."]``
+    """
+    lines = (" ".join(step.split()) for step in steps)
+    return [line for line in lines if line]
 
 
 def clean_recipe_url(url: str | None) -> str | None:

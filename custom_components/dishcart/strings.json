@@ -96,7 +96,7 @@
       "message": "The suggestion no longer exists."
     },
     "undo_not_available": {
-      "message": "The added ingredients can no longer be taken back."
+      "message": "This can no longer be undone."
     }
   },
   "options": {
@@ -177,6 +177,10 @@
           "description": "Also add ingredients marked \"as needed\", such as one of several sauces to choose from."
         }
       }
+    },
+    "get_list": {
+      "name": "Read shopping list",
+      "description": "Returns the open items of the Dishcart list, sorted like in the card. The answer has \"count\", \"text\" (ready to send as a message) and \"open_items\" (name, quantity, note and category of each item)."
     }
   },
   "entity": {

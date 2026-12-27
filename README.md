@@ -3,7 +3,7 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.4.0.** Shopping list with a shopping mode, dishes with
+> **Status: 1.4.1.** Shopping list with a shopping mode, dishes with
 > portions, photos and a cooking view, customer cards, backup, automations, a
 > sidebar page and an open items sensor are done. What changed in each version
 > is in [`CHANGELOG.md`](CHANGELOG.md).

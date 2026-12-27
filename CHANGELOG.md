@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-27
+
+### Fixed
+
+- iPhone: the upper part of the page stayed empty after a window was opened
+  while the keyboard was still showing, for example the menu of an ingredient
+  in the dish editor.
+
 ## [1.4.0] - 2026-12-27
 
 ### Changed
@@ -306,7 +314,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...v1.2.0

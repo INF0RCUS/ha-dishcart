@@ -7,6 +7,73 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
+### Changed
+
+- Dishcart remembers where you were: search and filters of the dishes, text
+  typed into "Add item" and whether "Recently bought" is open stay as they are
+  when you look at something else and come back. Going back from a dish leads
+  to the place in the overview where you left it.
+- Shopping list: checking an item off shows at once, also with a slow
+  connection. Without a connection the tap is kept and sent later, as in
+  shopping mode. Messages appear at the bottom of the screen, where "Undo"
+  is, so you see them when the list is scrolled down.
+- Page in the sidebar: list, dishes and cards are now in a bar at the bottom,
+  with icon and name, within reach of the thumb. It hides while you type. The
+  card on a dashboard keeps its tabs at the top.
+- Dishes: the filters are in one row that can be swiped; where more follow, it
+  fades out and shows an arrow. The new filter button at its left opens a
+  window with all filters at once and says how many are active. "Hidden" is
+  the last filter in the row. Category and tags of a tile take one line.
+- An open dish: "Add to list" stays at the bottom of the screen, and the result
+  with "Undo" appears right above it. A pencil at the top edits the dish;
+  duplicate, hide and delete are in the menu beside it. "Cook" is next to the
+  portions.
+- Dish editor: every ingredient takes one row with name, amount and a menu
+  button. Behind it are "as needed", store category, position and "Remove";
+  what you chose there is shown below the ingredient.
+- Settings: a short overview leads to a page for each list, instead of one long
+  page. The back button of the phone goes to the overview first.
+- Shopping mode has a button with its name instead of only a cart.
+- Text on coloured buttons and customer cards is black or white, whichever is
+  easier to read on that colour, for example black on an orange theme. Short
+  remarks such as "already on the list" are larger and no longer slanted.
+- Empty views say what to do next and have a button for it, for example "Create
+  a dish" or, when nothing was found, "Reset search and filters".
+- Items of the list are "removed" instead of "deleted", because "Undo" and "Add"
+  bring them back. The categories of the shopping list are called "Store
+  categories" everywhere, to tell them from the categories of dishes.
+- Short animations show what happens: a checked item keeps its check mark for a
+  moment and folds away, windows and menus appear and leave softly, "Undo"
+  comes in from below. Changes made on other devices and the tabs are not
+  animated. With "reduce motion" set on the device there are no animations.
+- Buttons show that they are pressed. In the Home Assistant app, checking an
+  item off in the list vibrates like in shopping mode, and so do errors.
+- Card on a dashboard: with a fixed number of rows in the "Layout" tab, the
+  card scrolls inside instead of covering the cards below it.
+- After closing a menu or window, the keyboard focus is back on the button that
+  opened it.
+- Questions before deleting something or discarding your input highlight the
+  safe button ("Cancel", "Keep editing") instead of the deleting one. The
+  Escape key closes them, too.
+
+### Fixed
+
+- Messages about a single thing use the singular ("1 ingredient is on the
+  list"), and "Undo" says so when nothing could be taken back.
+- Users who are not admins can open the settings to change suggestions and usual
+  purchase amounts, as described; the gear icon was missing for them.
+- A dish opened from further down the overview starts at its top instead of
+  somewhere in the ingredients.
+- When adding or changing an item fails, the reason is shown in the open window
+  instead of behind it.
+- The page in the sidebar follows the text size set in the theme, like the
+  card on a dashboard. With very large text, tabs and buttons continue in the
+  next row instead of overlapping, and names of cards are no longer cut off.
+- Long words such as "Donaudampfschifffahrtskapitänsmützen" are split instead
+  of running out of the screen.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
@@ -239,7 +306,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.0.8...v1.1.0

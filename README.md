@@ -3,7 +3,7 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.3.0.** Shopping list with a shopping mode, dishes with
+> **Status: 1.4.0.** Shopping list with a shopping mode, dishes with
 > portions, photos and a cooking view, customer cards, backup, automations, a
 > sidebar page and an open items sensor are done. What changed in each version
 > is in [`CHANGELOG.md`](CHANGELOG.md).
@@ -91,7 +91,8 @@ When a Bring! list is chosen for the first time, Dishcart asks whether to
 **Easiest: the sidebar.** After setup, *Dishcart* appears in the sidebar
 for every user (option *Show in sidebar*). The page shows shopping list,
 dishes and cards over the whole screen, without a dashboard; on phones the
-menu button at the top left opens the sidebar. It follows your theme like a
+menu button at the top left opens the sidebar. *List*, *Dishes* and *Cards*
+are in a bar at the bottom, within reach of the thumb; it hides while you type. It follows your theme like a
 dashboard: a background the theme sets for dashboards (`lovelace-background`)
 is shown behind it, and the card looks like the theme's other cards.
 
@@ -127,21 +128,21 @@ Using the list:
 - Tap the empty field to see what you buy often and what is not on the list
   yet. Tap one to add it without typing.
 - Tap the box to check an item off, tap the name to change it.
-- Tapped the wrong thing? After checking off, deleting an item or clearing
+- Tapped the wrong thing? After checking off, removing an item or clearing
   "Recently bought", *Undo* appears at the bottom for a few seconds and
   brings everything back, with quantity, note and category. Open items come
   back in Bring! too; items already bought only in Dishcart.
-- In the shop, tap the cart next to the title: **shopping mode** shows the
+- In the shop, tap *Shopping* next to the title: **shopping mode** shows the
   list full screen with large rows and keeps the screen on. Tap anywhere on a
   row to check it off, tap again to undo. Checked items stay in place until
   you close the mode. If the connection breaks, go on checking off: Dishcart
   sends it as soon as Home Assistant can be reached again, as long as the page
   stays open. Browsers keep the screen on only if you open Home Assistant over
   HTTPS.
-- The gear icon opens the settings. Admins rename, reorder, add or remove
-  store categories, add or remove units, mark units as "small amount" and
-  manage dish categories and tags, and make or import a
-  [backup](#backup). Everyone can change the usual purchase amounts and the
+- The gear icon opens the settings, an overview with a page for each list.
+  Admins rename, reorder, add or remove store categories, add or remove units,
+  mark units as "small amount", manage dish categories and tags, and make or
+  import a [backup](#backup). Everyone can change the usual purchase amounts and the
   suggestions: under *Suggestions* you see the quantities and notes
   remembered per item (the last 5 each) and can remove a wrong one, such as
   "10 l" milk, or forget an item.
@@ -149,19 +150,22 @@ Using the list:
 ## Dishes
 
 The **Dishes** tab shows all dishes as tiles or as a list, with a search
-field, a category filter and tag filters (a dish must have every selected
-tag). The search looks at dish names and ingredients: "rice, pepper" finds
+field and a row of filters: tags (a dish must have every selected one),
+categories and hidden dishes. Swipe the row to see more, or tap the filter
+button at its left for a window with all of them. The search looks at dish names and ingredients: "rice, pepper" finds
 every dish that has both, for example to use up what is left in the fridge.
-Hidden dishes appear only with "Show hidden". The dice button next to
+Hidden dishes appear only with "Hidden". The dice button next to
 the search opens a random dish from the ones shown, so filter first to pick,
 for example, a random quick vegetarian dish.
 
 - **New dish**: name, photo, portions (the amounts are for this many),
-  category, tags, ingredients (quantity as text, e.g. "500 g" or "1 can",
-  optional store category; an amount typed into the name, such as
-  "1 Prise Salz", is moved to the quantity on saving), preparation, recipe link (http/https only) and a note. Every
-  user can create, change, duplicate, hide and delete dishes; deleting asks
-  first and cannot be undone.
+  category, tags, ingredients (quantity as text, e.g. "500 g" or "1 can"; an
+  amount typed into the name, such as "1 Prise Salz", is moved to the quantity
+  on saving; the button with the three dots has "as needed", store category,
+  order and remove), preparation, recipe link (http/https only) and a note. Every
+  user can create, change (pencil at the top of an open dish), duplicate, hide
+  and delete dishes (menu beside the pencil); deleting asks first and cannot
+  be undone.
 - **Paste as text**: copy the ingredients of a recipe from a website or a
   message and paste them into the dish editor, one per line. Dishcart splits
   them into name and amount, takes over "for 4 servings" for a new dish and

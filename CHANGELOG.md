@@ -7,6 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-27
+
+### Changed
+
+- The card on a dashboard now looks like the page in the sidebar: separate
+  panels, and list, dishes and cards in a bar at the bottom. With nothing below
+  it, the card fills the screen; with other cards below, it is as high as its
+  content. Without a title of its own it shows the name of the open tab.
+
+### Added
+
+- Card editor: *Look* (`design`) switches back to one frame with the tabs at
+  the top, for a card between others.
+
 ## [1.4.1] - 2026-12-27
 
 ### Fixed
@@ -314,7 +328,8 @@ First public release.
   and for usual purchase amounts and suggestions (everyone).
 - English and German user interface, diagnostics with redacted content.
 
-[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/INF0RCUS/ha-dishcart/compare/v1.2.0...v1.3.0

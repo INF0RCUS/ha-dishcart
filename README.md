@@ -3,7 +3,7 @@
 Dishes, ingredients and a sorted shopping list for Home Assistant, with
 barcode scanning, Bring! sync and the Alexa shopping list as an inbox.
 
-> **Status: 1.4.1.** Shopping list with a shopping mode, dishes with
+> **Status: 1.5.0.** Shopping list with a shopping mode, dishes with
 > portions, photos and a cooking view, customer cards, backup, automations, a
 > sidebar page and an open items sensor are done. What changed in each version
 > is in [`CHANGELOG.md`](CHANGELOG.md).
@@ -107,9 +107,18 @@ show_done: collapsed      # collapsed | expanded | hidden
 keep_screen_on: false     # keep the phone screen on while the card is open
 compact: false            # smaller rows
 start_view: list          # list | dishes | cards: which tab opens first
+design: page              # page | card: like in the sidebar, or all in one frame
 dish_view: tiles          # tiles | list: how dishes are shown
 show_cards: true          # show the "Cards" tab
 ```
+
+The card looks like the page in the sidebar: input, list and tabs each have a
+panel of their own, and the tabs are at the bottom. With nothing below it, for
+example alone in a view, the card fills the screen; with other cards below, it
+is as high as its content. With `design: card` (*Look* in the card editor)
+everything is in one frame with the tabs at the top, which takes less room
+between other cards. If you do not set a title, the card shows the name of the
+open tab.
 
 The back button or back gesture of the phone closes what is open first, for
 example a dialog, then the editor, then the dish. Only from one of the tabs it
